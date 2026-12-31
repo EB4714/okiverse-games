@@ -5,28 +5,15 @@
 @media(max-width:600px){main{width:91%}.grid:not(.actions){grid-template-columns:1fr}.answers button{min-height:54px;padding:10px 12px}header{font-size:10px;letter-spacing:1px}.paper{display:block}.cover{max-width:260px;margin:0 auto 18px}.stats{font-size:14px}.actions button{font-size:14px;padding:12px 5px}.bar{margin-bottom:15px}h1{font-size:29px}.story{font-size:15px}.intro{font-size:15px}}
 .oki-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:0 0 16px}.oki-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #68646c;border-radius:22px;color:#85edf4;text-decoration:none;font:600 14px system-ui}.oki-nav a:hover,.oki-nav a:focus-visible{background:#28363a;border-color:currentColor}.oki-nav a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style></head>
-<body><main><header>✦ Okiana’s Oddities <span>OkiVerse / BL</span></header><nav aria-label="OkiVerse" class="oki-nav"><a target="_top" href="https://sites.google.com/view/okianas-oddities/quizzes-games?authuser=0">← Quizzes &amp; Games</a><a target="_top" href="https://sites.google.com/view/okianas-oddities/home_1?authuser=0">Home</a></nav><p id="oki-help" class="story" role="status" hidden></p><script>
+<body><main><header>✦ Okiana’s Oddities <span>OkiVerse / BL</span></header><nav aria-label="OkiVerse" class="oki-nav"><a target="_top" href="https://sites.google.com/view/okianas-oddities/quizzes-games?authuser=0">← Quizzes &amp; Games</a><a target="_top" href="https://sites.google.com/view/okianas-oddities/home_1?authuser=0">Home</a></nav>
+<script>
 if (window.self !== window.top) {
-  const nav = document.querySelector('.oki-nav');
-  const help = document.getElementById('oki-help');
-  let pending;
-  nav.addEventListener('click', event => {
-    const link = event.target.closest('a');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    clearTimeout(pending);
-    help.hidden = true;
-    const guide = () => {
-      const name = link.textContent.replace('← ', '');
-      help.hidden = false;
-      help.textContent = 'To open ' + name + ' in this tab, choose “' + name + '” in the site menu above the game. On mobile, open the ☰ menu first.';
-    };
-    try {
-      window.top.location.href = link.href;
-      pending = setTimeout(guide, 2200);
-    } catch (error) { guide(); }
+  document.querySelectorAll('.oki-nav a').forEach(link => {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', link.textContent + ' (opens in a new tab)');
+    link.textContent += ' ↗';
   });
-  window.addEventListener('pagehide', () => { clearTimeout(pending); help.hidden = true; });
 }
 </script><section id="stage" tabindex="-1"></section></main>
 <dialog id="restart"><h2>Start a new story?</h2><p>Your current choices will be cleared.</p><form method="dialog" class="row"><button value="stay">Keep playing</button><button value="yes" class="go">Start over</button></form></dialog>
