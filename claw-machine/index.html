@@ -19,72 +19,132 @@ $('close').onclick=()=>$('modal').close()
 .charm{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--rim);border-radius:50%;box-shadow:0 4px 0 #572850,0 0 8px var(--rim);padding:2px;background:#fff7}
 .charm:before{content:'';position:absolute;top:-23%;left:40%;width:15%;height:15%;border:2px solid #ffde87;border-radius:50%}
 #arm{position:absolute;width:18%;transform:translate(-50%,-100%);z-index:3;overflow:visible}#wire{position:absolute;top:0;width:5px;background:#cfdae8;transform:translateX(-50%)}#aim{position:absolute;top:0;bottom:0;border-left:1px dashed #9fffffa1}
-#controls{display:flex;gap:8px;margin-top:13px}#controls button{flex:1;font-size:18px;touch-action:none}#controls .go{flex:2}
+#run{padding:0 0 10px;font-size:13px;color:var(--b)}#gauge{height:19px;border-radius:9px;background:#543250;position:relative;margin:14px 0 6px}#zone{position:absolute;inset:0 38%;background:#52cbb9;border-radius:6px}#needle{position:absolute;width:5px;background:white;box-shadow:0 0 9px white;inset:-4px auto -4px 0;border-radius:4px}#callout{text-align:center;font-weight:600;font-size:14px;color:var(--b)}.star:after{content:'★';position:absolute;right:-7%;bottom:-7%;background:#ffcf52;color:#462343;border-radius:50%;font-size:16px;padding:0 4px}#controls{display:flex;gap:8px;margin-top:13px}#controls button{flex:1;font-size:18px;touch-action:none}#controls .go{flex:2}
 #album{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}#album div{text-align:center;font-size:13px;padding:9px;background:#ffffff0b;border-radius:12px}#album img{margin:0 auto 6px;width:84%}.locked img{filter:brightness(.19) grayscale(1)}
 #last{display:flex;gap:12px;align-items:center}#last img{width:72px}
 </style>
 <script>
 data.bag??={};data.coins??=10
 const bag=data.bag,tiers=['Common','Rare','Epic','Legendary'],colors=['#fff3e0','#75eaff','#d29aff','#ffcc55'],tier=i=>i%8<4?0:i%8<6?1:i%8===6?2:3
-$('root').innerHTML=`<p>Line up the claw with a gold loop. Collect both partners for two bonus tokens.</p>
+$('root').innerHTML=`<p>Aim at a moving loop. Tap Drop, then Grip when the marker hits mint.</p>
 <div class=layout><section class=panel><div class=row style="margin-bottom:12px"><select id=machine aria-label="Choose machine"><option>All charms</option><option>After dark</option><option>Heartbeats</option><option>Omegaverse</option></select><b class=stat id=coins></b></div>
-<div id=case><div id=aim></div><div id=bin>PRIZE</div><div id=prizes></div><div id=wire></div>
+<div class=row id=run></div><div id=case><div id=aim></div><div id=bin>PRIZE</div><div id=prizes></div><div id=wire></div>
 <svg id=arm viewBox="0 0 90 72"><g fill=none stroke="#dfedf7" stroke-linecap=round stroke-width=7><path id=left d="M34 20 L9 46 L17 67"/><path id=right d="M56 20 L81 46 L73 67"/></g><rect x=22 y=2 width=46 height=27 rx=11 fill="#ef77a5" stroke="#ffdfeb" stroke-width=4 /><circle cx=45 cy=16 r=6 fill="#ffed87"/></svg></div>
-<div id=controls><button id=l aria-label="Move left">◀</button><button class=go id=drop>Drop · 1</button><button id=r aria-label="Move right">▶</button></div></section>
-<section class="panel stack"><small>Prize counter</small><h2 id=count></h2><div id=last class=note role=status>Tap the glass to aim, then press Drop.</div><button id=open>View collection</button><button id=trade></button><button id=refill>Restock prizes · Free</button><button hidden id=free class=go>Claim 5 free tokens</button><div id=rarity></div></section></div>`
+<div id=gauge><div id=zone></div><div id=needle></div></div><div id=callout>Tap the glass to aim · Gold stars pay double</div><div id=controls><button id=l aria-label="Move left">◀</button><button class=go id=drop>Drop · 1</button><button id=r aria-label="Move right">▶</button></div></section>
+<section class="panel stack"><small>Prize counter</small><select id=mode aria-label="Difficulty"><option>Arcade · 8 drops</option><option>Expert · 8 drops</option><option>Practice · No score</option></select><h2 id=count></h2><div id=last class=note role=status>Chain catches for a streak bonus. A miss resets the streak.</div><button id=open>View collection</button><button id=trade></button><button id=refill>Refresh tray · 1 token</button><button hidden id=free class=go>Claim 5 free tokens</button><div id=rarity></div></section></div>`
 $('rarity').innerHTML=tiers.map((t,j)=>'<div class=row style="margin:9px 0;color:'+colors[j]+'"><b>● '+t+'</b><span>'+people.filter((_,i)=>tier(i)===j).length+' charms</span></div>').join('')
 let x=46,busy=false,pile=[],timer
-function stats(){ $('machine').disabled=busy; $('open').disabled=busy;
+let gripping=false,phase=0,mode=0,previous=0,startGrip=0,span=0,center=50,velocity=0,hit=null,off=0,points=0,turn=0,chain=0
+data.records??=[0,0]
+function scoreboard(){
+ $('run').innerHTML=mode===2?'Practice · Keep your prizes':'<b>Drop '+(turn+1)+'/8</b><b>'+points+' pts</b><span>Best '+data.records[mode]+'</span>'
+ $('machine').disabled=$('mode').disabled=busy||gripping||turn>0
+ $('l').disabled=$('r').disabled=busy||gripping
+ $('drop').textContent='Drop · 1'
+}
+$('mode').onchange=()=>{mode=$('mode').selectedIndex;stats()}
+function animate(t){
+ let dt=Math.min(50,t-previous);previous=t
+ if(!$('modal').open&&!document.hidden){
+ if(!busy&&!gripping){
+ phase+=dt*[.0027,.0044,.0012][mode]*(1+turn*.055)
+ for(let p of pile){p.x=p.home+Math.sin(phase+(p.y>70?Math.PI:0))*7;updatePrize(p)}
+ }else if(gripping){
+ startGrip+=dt
+ let k=startGrip/velocity
+ $('needle').style.left=(100-Math.abs(100-100*k))+'%'
+ if(k>=2)resolveGrip(0)
+ }
+ }
+ requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate)
+
+function stats(){scoreboard(); $('open').disabled=busy;
  $('coins').textContent='◉ '+data.coins+' tokens'
  $('count').textContent=Object.keys(bag).length+' / 48 charms'
  let d=Object.values(bag).reduce((a,v)=>a+v-1,0)
  $('trade').textContent='Trade duplicates · '+d+' tokens';$('trade').disabled=!d||busy
- $('free').hidden=!!data.coins||busy;$('drop').disabled=!data.coins||busy;$('refill').disabled=busy;save()
+ $('free').hidden=!!data.coins||busy;$('drop').disabled=!data.coins||busy;$('refill').disabled=busy||!data.coins;save()
 }
 function stock(){
- let mode=$('machine').selectedIndex
+ let featured=rand(8);let mode=$('machine').selectedIndex
  let pool=mix(range(48).filter(i=>!mode||Math.floor(i/16)===mode-1))
  $('case').style.backgroundColor=['#291a44','#5c203d','#15414b','#3b285f'][mode]
  $('case').style.backgroundImage='radial-gradient(ellipse at bottom,'+['#773c71','#c04d6e','#249896','#815dc7'][mode]+',transparent 80%)'
  pile=range(8).map(j=>({id:pool[j],x:27+j%4*19+(j>3?5:0),y:j<4?60:82}))
- paint()
+ pile.forEach((p,j)=>{p.home=p.x;p.star=j===featured});paint()
 }
 function updatePrize(p){let node=$('prizes').children[pile.indexOf(p)];node.style.left=p.x+'%';node.style.top=p.y+'%'}
-function paint(){$('prizes').innerHTML=pile.map(p=>'<div class=charm style="left:'+p.x+'%;top:'+p.y+'%;--rim:'+colors[tier(p.id)]+'">'+face(p.id)+'</div>').join('')}
+function paint(){$('prizes').innerHTML=pile.map(p=>'<div class="charm '+(p.star?'star':'')+'" style="left:'+p.x+'%;top:'+p.y+'%;--rim:'+colors[tier(p.id)]+'">'+face(p.id)+'</div>').join('')}
 function arm(a,y=30,closed=false){
  $('aim').style.left=$('arm').style.left=$('wire').style.left=a+'%';$('arm').style.top=$('wire').style.height=y+'%'
  $('left').setAttribute('d',closed?'M34 20 L21 45 L40 67':'M34 20 L9 46 L17 67')
  $('right').setAttribute('d',closed?'M56 20 L69 45 L50 67':'M56 20 L81 46 L73 67')
 }
-function move(n){if(!busy)arm(x=Math.max(10,Math.min(91,n)))}
+function move(n){if(!busy&&!gripping)arm(x=Math.max(10,Math.min(91,n)))}
 function tween(ms,f){return new Promise(done=>{let start=performance.now();function step(t){let k=Math.min(1,Math.max(0,(t-start)/ms));f(k*k*(3-2*k));if(k<1)requestAnimationFrame(step);else done()}requestAnimationFrame(step)})}
-async function drop(){
- if(busy||!data.coins)return
- busy=true;data.coins--;stats()
- let p=pile.filter(o=>Math.abs(o.x-x)<7.6).sort((a,b)=>a.y-b.y)[0],depth=p?p.y-8:84,off=p?Math.abs(p.x-x):10
- await tween(600,k=>arm(x,30+(depth-30)*k))
- const slip=off>3&&Math.random()<(off-3)/4
- await tween(620,k=>{let y=depth+(30-depth)*k;arm(x,y,true);if(p){p.y=y+8;updatePrize(p)}})
+function drop(){
+ if(busy||$('modal').open)return
+ if(gripping){resolveGrip(100-Math.abs(100-100*startGrip/velocity));return}
+ if(!data.coins)return
+ clearInterval(timer);data.coins--;busy=true;stats()
+ hit=pile.filter(p=>Math.abs(p.x-x)<6.4).sort((a,b)=>a.y-b.y)[0]
+ off=hit?Math.abs(hit.x-x):10
+ let depth=hit?hit.y-8:84
+ $('callout').textContent='Dropping…'
+ tween(360,k=>arm(x,30+(depth-30)*k)).then(()=>{
+ if(!hit){resolveGrip(0);return}
+ center=29+rand(43);span=[15,10,24][mode]-tier(hit.id)*1.3-off*.45
+ velocity=[1080,810,1500][mode]-turn*24
+ startGrip=0;gripping=true;busy=false
+ $('zone').style.left=center-span+'%';$('zone').style.width=span*2+'%'
+ $('needle').style.left='0%';$('drop').textContent='Grip!';$('drop').disabled=false
+ $('callout').textContent='Grip inside mint · '+nameOf(hit.id)
+ })
+}
+async function resolveGrip(mark){
+ let p=hit,depth=p?p.y-8:84,slip=!p||Math.abs(mark-center)>span
+ busy=true;gripping=false;stats()
+ $('callout').textContent=!p?'No loop in reach':slip?'Slip!':'Caught!'
+
+ await tween(335,k=>{let y=depth+(30-depth)*k;arm(x,y,true);if(p){p.y=y+8;updatePrize(p)}})
  let msg='Missed! Try lining up the dotted guide with a loop.'
- if(p&&slip){await tween(300,k=>{arm(x);p.y=38+(depth-30)*k;updatePrize(p)});msg='It slipped! Centre the claw for a secure catch.'}
+ if(p&&slip){await tween(300,k=>{arm(x);p.y=38+(depth-30)*k;updatePrize(p)});msg='Missed the grip window. Tap when the marker is inside the mint zone.'}
  if(p&&!slip){
  let from=p.x
- await tween(750,k=>{arm(x+(10-x)*k,30,true);p.x=from+(10-from)*k;updatePrize(p)})
+ await tween(430,k=>{arm(x+(10-x)*k,30,true);p.x=from+(10-from)*k;updatePrize(p)})
  await tween(320,k=>{arm(10);p.y=38+58*k;updatePrize(p)})
  let i=p.id,bonus=!bag[i]&&bag[i^1];bag[i]=(bag[i]||0)+1;if(bonus)data.coins+=2
  msg=face(i)+'<div><b>'+nameOf(i)+'</b><br>'+tiers[tier(i)]+' · '+(bonus?'Couple! +2 tokens':bag[i]>1?'Duplicate':'New charm')+'</div>'
- pile=pile.filter(o=>o!==p);if(!pile.length)stock();else paint()
- await tween(400,k=>arm(10+(x-10)*k))
+ pile=pile.filter(o=>o!==p);if(p.star&&pile.length)pile[rand(pile.length)].star=true;if(!pile.length)stock();else paint()
+ await tween(225,k=>arm(10+(x-10)*k))
  }
+  let win=p&&!slip,perfect=win&&off<2&&Math.abs(mark-center)<4
+ if(mode!==2){
+ turn++
+ if(win){
+ let gain=(100+tier(p.id)*50)*(p.star?2:1)+50*chain+(perfect?100:0)
+ points+=gain;chain++;$('callout').textContent=(perfect?'Bullseye! ':'')+'+'+gain+' pts · Streak '+chain
+ }else chain=0
+ if(turn===8){
+ data.records[mode]=Math.max(points,data.records[mode])
+ const result='<h2>'+(points>=1500?'Gold':points>=900?'Silver':points>=450?'Bronze':'Keep practising')+' · '+points+' pts</h2><p>Eight drops complete. Best score '+data.records[mode]+'.</p><button class=go onclick="document.getElementById(&quot;modal&quot;).close()">Play again</button>'
+ if($('modal').open)$('modal').close()
+ show(result);points=turn=chain=0;stock()
+ }
+ }
+ $('needle').style.left='0%'
+
  $('last').innerHTML=msg;busy=false;arm(x);stats()
 }
 $('case').onpointerdown=e=>{let b=$('case').getBoundingClientRect();move((e.clientX-b.left)*100/b.width)}
 for(let id of ['l','r']){let b=$(id),step=()=>move(x+(id==='l'?-1:1));b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);clearInterval(timer);step();timer=setInterval(step,32)};b.onlostpointercapture=()=>clearInterval(timer);b.onclick=e=>{if(!e.detail)step()}}
 document.onkeydown=e=>{if($('modal').open)return;if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();move(x+(e.key==='ArrowLeft'?-1:1))}if(e.code==='Space'&&e.target===document.body){e.preventDefault();drop()}}
-$('drop').onclick=drop;$('refill').onclick=stock;$('free').onclick=()=>{data.coins=5;stats()}
+$('drop').onclick=drop;$('refill').onclick=()=>{data.coins--;stock();stats()};$('free').onclick=()=>{data.coins=5;stats()}
 $('trade').onclick=()=>{for(let i in bag){data.coins+=bag[i]-1;bag[i]=1}stats()}
 $('open').onclick=()=>show('<h2>Charm album</h2><p>'+range(24).filter(j=>bag[j*2]&&bag[j*2+1]).length+' of 24 couples collected</p><div id=album>'+people.map(([n,t],i)=>'<div class="'+(bag[i]?'':'locked')+'">'+face(i)+'<b>'+n+'</b><br>'+t+'<br><span style="color:'+colors[tier(i)]+'">'+tiers[tier(i)]+' × '+(bag[i]||0)+'</span></div>').join('')+'</div>')
-$('help').onclick=()=>show('<h2>Charm club</h2><p>Choose a themed machine to narrow the pool to 16 charms. Restocking costs nothing. Tap the glass or hold the arrows to aim. Drop grabs the first loop in reach. A centred hit always holds, but an edge catch can slip. Clear the upper row to reach the lower charms, or restock freely.</p><p>Trade extra copies for tokens. Your first complete pair earns two tokens. Out of plays? Claim five more for free.</p>')
+$('help').onclick=()=>show('<h2>Charm rush</h2><p>Set the claw with the arrows or tap the glass. Prizes slide until you press Drop. The first loop under the guide gets hooked. Aim through a gap to reach the bottom row.</p><p>Press Grip while the white marker is inside mint. You have two passes. Rarer charms have a narrower window. Practice slows everything down.</p><p>Each run lasts eight drops. Score 100–250 per charm, double for a star, plus 50 per consecutive catch and 100 for a bullseye. Score 1,500 for gold. Bonuses and duplicates earn tokens for future runs. Refreshing costs one token. Switch machines between runs.</p>')
 $('machine').onchange=stock;stock();arm(x);stats()
 </script>
 

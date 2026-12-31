@@ -12,7 +12,7 @@ function show(html){$('content').innerHTML=html;$('modal').showModal();$('modal'
 $('close').onclick=()=>$('modal').close()
 </script>
 <style>
-#shop{position:relative;overflow:hidden;padding:34px 12px 14px;background:linear-gradient(#af664642,#1e1519bb),repeating-linear-gradient(90deg,#754237 0 8px,#955d4a 9px 82px);border-radius:16px;border-bottom:10px solid #c4875e}
+#goal{font-size:14px;color:var(--b)}#heat{height:11px;border-radius:7px;background:linear-gradient(to right,#64514e 60%,#f3bd57 60% 87%,#be4734 87%);position:relative}#heat i{position:absolute;height:17px;width:5px;background:white;border-radius:3px;top:-3px}#guests strong{display:block;padding:3px 0;background:#5d3026;color:ivory;border-radius:6px;font-size:12px}#guests .ready strong{background:#18654f}#guests button.ready{box-shadow:inset 0 0 0 3px #d79720}#guests .burnt strong{background:#a22c1e}#guests button.active{outline:3px solid #a0ffdf}#shop{position:relative;overflow:hidden;padding:34px 12px 14px;background:linear-gradient(#af664642,#1e1519bb),repeating-linear-gradient(90deg,#754237 0 8px,#955d4a 9px 82px);border-radius:16px;border-bottom:10px solid #c4875e}
 #shop:before{content:'';position:absolute;left:0;right:0;top:0;height:21px;background:repeating-linear-gradient(90deg,#cb6954 0 32px,#ffe2bc 32px 64px);box-shadow:0 5px 8px #0004}
 #guests{display:flex;gap:8px}
 #guests button{width:33.33%;padding:7px 4px;background:#ffebce;color:#512c25;font-size:12px;overflow-wrap:anywhere;border:3px solid transparent}
@@ -36,13 +36,13 @@ const items=['Espresso','Milk','Ice','Water','Matcha','Cocoa'],paint=['#884528',
 const drinks=[['Latte','01'],['Americano','03'],['Matcha latte','41'],['Hot chocolate','51'],['Iced mocha','0512'],['Iced matcha','412'],['Iced Americano','032'],['Dirty matcha','401']]
 data.best??=0;data.cash??=0;data.served??=0;data.up??=[0,0,0]
 let guests=[],selected=0,cup='',running=false,practice=false,paused=false,time=60,tips=0,served=0,lost=0,streak=0,stamp=0
-$('root').innerHTML=`<p>Choose an order, add ingredients in sequence, then serve.</p>
+$('root').innerHTML=`<p>Prep a cup, start brewing, then switch orders. Serve in the gold window before it burns.</p>
 <div class=layout><section class="panel stack"><div class=row><small id=clock>Counter open</small><b id=score class=stat></b><button id=pause hidden>Pause</button></div>
-<div id=shop><div id=guests></div></div>
+<div class=row id=goal></div><div id=shop><div id=guests></div></div>
 <div id=order><div id=cup></div><div id=recipe></div></div>
-<div id=ingredients></div><div class=row><button id=back>Undo</button><button id=empty>Empty cup</button><button id=serve class=go>Serve →</button></div>
+<div id=heat><i></i></div><div id=ingredients></div><div class=row><button id=back>Undo</button><button id=empty>Empty cup</button><button id=serve class=go>Brew</button></div>
 <div id=feedback role=status class=note></div>
-<div class=row><button id=begin class=go>Start shift · 60s</button><button id=relax>Practice</button></div></section>
+<select id=difficulty aria-label="Shift difficulty"><option>Day shift · 8 drinks</option><option>Rush hour · 12 drinks</option><option>Nightmare · 16 drinks</option></select><div class=row><button id=begin class=go>Start shift · 60s</button><button id=relax>Practice</button></div></section>
 <section class="panel stack"><small>House ledger</small><h2 id=balance></h2><div id=records></div><div id=upgrades class=stack></div><small>Recipe book</small><div id=menu></div></section></div>`
 const desc=s=>[...s].map(i=>items[i]).join(' → ')
 $('menu').innerHTML=drinks.map(([d,s])=>'<div><b>'+d+'</b><br>'+desc(s)+'</div>').join('')
@@ -52,69 +52,109 @@ function ledger(){ $('begin').textContent='Start shift · '+(60+10*data.up[2])+'
  $('upgrades').innerHTML=['Comfy seats · +6s patience','Gold jar · +2 per drink','Extra time · +10s'].map((s,i)=>'<button onclick="buy('+i+')" '+(running||data.up[i]||data.cash<(i+1)*20?'disabled':'')+'>'+s+'　'+(data.up[i]?'✓':'◉ '+(i+1)*20)+'</button>').join('')
 }
 function buy(i){let cost=20*(i+1);if(data.cash>=cost&&!running&&!data.up[i]){data.cash-=cost;data.up[i]=1;save();ledger()}}
+let mode=0,goal=8,burns=0,hearts=3,combo=0
+data.shiftBests??=[0,0,0]
 function customer(id){
  let a=id??rand(48);while(guests.some(g=>g.id===a))a=rand(48)
- let max=34+6*data.up[0]-Math.min(14,served)
- return {id:a,d:rand(practice?8:Math.min(8,4+served)),left:max,max}
+ const max=(practice?50:[27,20,15][mode])+data.up[0]*6-Math.min(5,Math.floor(served/2))
+ const d=rand(8),extra=!practice&&Math.random()<[.12,.36,.56][mode]?['1','0','5'][rand(3)]:''
+ return {id:a,d,left:max,max,extra,recipe:drinks[d][1]+extra,cup:'',elapsed:-1,brew:2.6+drinks[d][1].length*.45,window:practice?Infinity:[5,3.3,2.3][mode]}
 }
+function state(g){return g.elapsed<0?'prep':g.elapsed<g.brew?'brew':g.elapsed<=g.brew+g.window?'ready':'burnt'}
 function table(){
- $('guests').innerHTML=guests.map(({id,d},i)=>'<button onclick="pick('+i+')" class="'+(i===selected?'active':'')+'">'+drinks[d][0]+face(id)+'<span>'+nameOf(id)+'</span><meter min=0 max=1 value=1></meter></button>').join('')
+ $('guests').innerHTML=guests.map(({id,d,extra},i)=>'<button onclick="pick('+i+')">'+drinks[d][0]+(extra?' ✦':'')+face(id)+'<span>'+nameOf(id)+'</span><strong></strong><meter min=0 max=1 value=1></meter></button>').join('')
  draw()
 }
-function pick(i){if(!paused){selected=i;table()}}
-function draw(){drawStats();
- let g=guests[selected],d=drinks[g.d]
- $('recipe').innerHTML='<small>'+nameOf(g.id)+'</small><h2>'+d[0]+'</h2>'+desc(d[1])
- $('cup').innerHTML=[...cup].map(i=>'<div style="background:'+paint[i]+'"></div>').join('')
+function pick(i){if(!paused){selected=i;draw()}}
+function draw(){
+ const g=guests[selected]
+ $('cup').innerHTML=[...g.cup].map(i=>'<div style="flex-basis:19%;background:'+paint[i]+'"></div>').join('')
+ $('recipe').innerHTML='<small>'+nameOf(g.id)+'</small><h2>'+drinks[g.d][0]+'</h2>'+(g.extra?'<b>Extra '+items[g.extra]+'</b><br>':'')+((practice||mode===0||!running)?desc(g.recipe):'Check the recipe book below')+'<br><span class=stat>'+(desc(g.cup)||'Empty cup')+'</span>'
+ tickUI()
 }
-function drawStats(){
- $('score').textContent=served+' served · '+tips+' tips'
+function tickUI(){
  $('clock').textContent=running?(practice?'Practice':Math.ceil(time)+'s left'):'Counter open'
- document.querySelectorAll('meter').forEach((m,i)=>m.value=guests[i].left/guests[i].max)
+ $('score').textContent=served+' served · '+tips+' tips'
+ $('goal').innerHTML=practice?'Practice · No burn timer':('<b>'+('♥'.repeat(hearts))+' '+served+'/'+goal+' drinks</b><span>Streak '+streak+' · Best '+data.shiftBests[mode]+'</span>')
+ guests.forEach((g,i)=>{
+ const b=$('guests').children[i],s=state(g)
+ b.className=(selected===i?'active ':'')+s
+ b.querySelector('meter').value=g.left/g.max
+ b.querySelector('strong').textContent=s==='prep'?(g.cup.length?'Mixing':'New order'):s==='brew'?'Brew '+(g.brew-g.elapsed).toFixed(1):s==='ready'?practice?'Serve!':'Serve '+(g.brew+g.window-g.elapsed).toFixed(1):'Burnt!'
+ })
+ const g=guests[selected],s=state(g)
+ $('heat').firstChild.style.left=Math.min(99,s==='prep'?0:s==='brew'?60*g.elapsed/g.brew:s==='ready'?60+27*(g.elapsed-g.brew)/g.window:99)+'%'
+ $('serve').textContent={prep:'Brew →',brew:'Brewing…',ready:'Serve ♥',burnt:'Remake'}[s]
+ $('serve').disabled=!running||paused||s==='brew'
+ $('back').disabled=$('empty').disabled=!running||paused||s!=='prep'
+ for(const btn of $('ingredients').children)btn.disabled=$('back').disabled
 }
 function feedback(t){$('feedback').textContent=t}
 function start(easy){
  if(running)return
- practice=easy;running=true;paused=false;time=60+10*data.up[2];served=lost=streak=tips=selected=0;cup='';guests=[]
+ practice=easy;running=true;paused=false;mode=easy?0:$('difficulty').selectedIndex;goal=[8,12,16][mode];time=60+10*data.up[2];hearts=3;served=lost=streak=tips=selected=burns=combo=0;guests=[]
  for(let i=0;i<3;i++)guests.push(customer())
- $('begin').hidden=true;$('relax').textContent='End shift';$('pause').hidden=practice
- stamp=performance.now();ledger();table();feedback(easy?'No timers or tips in practice.':'Keep all three customers happy!')
+ $('begin').hidden=$('difficulty').hidden=true;$('relax').textContent='End shift';$('pause').hidden=practice
+ stamp=performance.now();ledger();table();feedback(easy?'Brew, switch cups, then serve. No time limit.':'Three walkouts end your shift. Watch the patience bars!')
 }
 function add(i){
- if(!running){feedback('Choose Start shift or Practice first.');return}
- if(paused||cup.length>=4)return
- cup+=i;draw();feedback('In cup · '+desc(cup))
+ let g=guests[selected]
+ if(!running||paused||g.elapsed>=0||g.cup.length>=5)return
+ g.cup+=i;draw();feedback('Tap Brew when the ingredients are in order.')
 }
 function serve(){
  if(!running||paused)return
- let g=guests[selected]
- if(cup!==drinks[g.d][1]){streak=0;feedback('Check the recipe order. Undo or empty the cup.');return}
- let reward=practice?0:5+Math.floor(g.left/g.max*5)+Math.min(streak,5)+2*data.up[1]
- tips+=reward;served++;streak++
+ let g=guests[selected],s=state(g)
+ if(s==='burnt'){g.elapsed=-1;g.cup='';draw();feedback('Fresh cup. Make it quick!');return}
+ if(s==='prep'){
+ if(g.cup!==g.recipe){streak=0;feedback('Wrong mix. Check the order and add extras last.');return}
+ g.elapsed=0;draw();feedback('Brewing! Switch to another customer while you wait.');return
+ }
+ if(s!=='ready')return
+ let perfect=g.elapsed-g.brew<1.2
+ let reward=practice?0:5+mode*3+(perfect?4:0)+(g.extra?3:0)+Math.min(streak,5)+2*data.up[1]
+ tips+=reward;served++;streak++;combo=Math.max(combo,streak)
  if(!practice){data.cash+=reward;data.served++;save();ledger()}
- feedback(nameOf(g.id)+' · '+['“Exactly what I wanted!”','“Make that two next time.”','“Worth the wait.”','“My usual from now on.”'][rand(4)]+(practice?'':' +'+reward))
- guests[selected]=customer();selected=guests.indexOf(guests.reduce((a,b)=>a.left<b.left?a:b));cup='';table()
+ feedback(nameOf(g.id)+' · '+(perfect?'“Perfect timing!”':'“Just how I like it.”')+(practice?'':' +'+reward))
+ guests[selected]=customer()
+ selected=guests.map((v,i)=>i).sort((a,b)=>priority(guests[a])-priority(guests[b]))[0];table()
 }
-function finish(){
- running=false;paused=false;$('begin').hidden=false;$('relax').textContent='Practice';$('pause').hidden=true;$('pause').textContent='Pause'
- data.best=Math.max(data.best,tips);save();ledger();draw();feedback('Shift finished. Ready for another?')
- show('<h2>'+(practice?'Practice complete':'Closing receipt')+'</h2><p>'+served+' drinks served · '+lost+' customers left<br>'+tips+' tips earned</p><button class=go onclick="$(\'modal\').close();start(false)">New shift</button>')
+function priority(g){return state(g)==='ready'?g.brew+g.window-g.elapsed-100:g.elapsed<0?g.left:50}
+function finish(why){
+ if(!running)return
+ let easy=practice,success=served>=goal&&hearts>0&&why==='Time up'
+ running=false;paused=false;$('begin').hidden=$('difficulty').hidden=false;$('relax').textContent='Practice';$('pause').hidden=true;$('pause').textContent='Pause'
+ if(!easy){data.best=Math.max(data.best,tips);data.shiftBests[mode]=Math.max(data.shiftBests[mode],tips)}
+ save();ledger();feedback('Shift finished. Ready for another?')
+ show('<h2>'+(easy?'Practice complete':success?'Shift cleared!':why)+'</h2><p>'+(easy?served+' drinks':served+' / '+goal+' drinks · '+tips+' tips')+'<br>'+lost+' walkouts · '+burns+' burnt drinks<br>Best streak · '+combo+'</p><button class=go onclick="document.getElementById(&quot;modal&quot;).close();start(false)">New shift</button>')
+ practice=false;mode=$('difficulty').selectedIndex;goal=[8,12,16][mode];draw()
 }
-function pause(){if(!running||practice)return;paused=!paused;$('pause').textContent=paused?'Resume':'Pause';stamp=performance.now();feedback(paused?'Shift paused':'Back to work!')}
+function pause(){if(!running||practice)return;paused=!paused;$('pause').textContent=paused?'Resume':'Pause';stamp=performance.now();feedback(paused?'Shift paused':'Back to work!');tickUI()}
 setInterval(()=>{
- let now=performance.now(),dt=(now-stamp)/1000;stamp=now
- if(!running||practice||paused||$('modal').open)return
- time-=dt;if(time<=0){finish();return}
- guests.forEach((g,i)=>{g.left-=dt;if(g.left<=0){lost++;streak=0;feedback(nameOf(g.id)+' left. A new order is in.');guests[i]=customer();if(selected===i)cup='';table()}})
- drawStats()
-},150)
+ let now=performance.now(),dt=Math.min(.4,(now-stamp)/1000);stamp=now
+ if(!running||paused||$('modal').open||document.hidden)return
+ if(!practice){time-=dt;if(time<=0){finish('Time up');return}}
+ for(let i=0;i<3;i++){
+ let g=guests[i]
+ if(g.elapsed>=0){
+ let prev=state(g);g.elapsed+=dt
+ if(prev==='ready'&&state(g)==='burnt'){burns++;streak=0;feedback(nameOf(g.id)+'’s drink burnt. Select it and tap Remake.')}
+ }
+ if(!practice)g.left-=dt
+ if(g.left<=0){lost++;hearts--;streak=0;feedback(nameOf(g.id)+' walked out!');guests[i]=customer();table();if(!hearts){finish('Three walkouts');return}}
+ }
+ tickUI()
+},90)
 document.onvisibilitychange=()=>{if(document.hidden&&!paused)pause()}
-$('begin').onclick=()=>start(false);$('relax').onclick=()=>running?finish():start(true);$('pause').onclick=pause
+$('difficulty').onchange=()=>{mode=$('difficulty').selectedIndex;goal=[8,12,16][mode];tickUI();feedback(mode?'Recipes are hidden during service. Use the recipe book and add extras last.':'Recipes shown · Serve 8 drinks.')}
+$('begin').onclick=()=>start(false);$('relax').onclick=()=>running?finish('Shift ended'):start(true);$('pause').onclick=pause
 $('ingredients').innerHTML=items.map((s,i)=>'<button onclick="add('+i+')"><i style="background:'+paint[i]+'"></i>'+s+'</button>').join('')
-$('back').onclick=()=>{if(!paused){cup=cup.slice(0,-1);draw();feedback(cup?desc(cup):'Cup empty.')}}
-$('empty').onclick=()=>{if(!paused){cup='';draw();feedback('Cup empty.')}};$('serve').onclick=serve
-$('help').onclick=()=>show('<h2>BL Café</h2><p>Start a timed shift or practise without a clock. Tap a customer, follow their recipe from left to right and serve. Switch orders to save a nearly empty patience meter. Your cup stays with you.</p><p>Quick orders and streaks earn tips. Spend tips between shifts to unlock permanent upgrades. Practice is unscored.</p>')
-guests=[customer(0),customer(2),customer(6)];guests.forEach((g,i)=>g.d=i);ledger();table();feedback('Start a shift or practise at your own pace.')
+$('back').onclick=()=>{let g=guests[selected];g.cup=g.cup.slice(0,-1);draw()}
+$('empty').onclick=()=>{guests[selected].cup='';draw()}
+$('serve').onclick=serve
+$('help').onclick=()=>show('<h2>Three cups at once</h2><p>Select a customer. Follow the recipe in order, adding any ✦ extra last. Press Brew, then switch customers while the machine works. Each customer keeps their own cup.</p><p>When a ticket turns green, select it and serve before its countdown ends. Serve within 1.2 seconds for bonus tips. Burnt drinks must be remade. Three empty patience bars end your shift.</p><p>Reach your goal and last the full shift. Rush hour and Nightmare hide step-by-step recipes. Opening this guide pauses service. Practice has no burn limit, tips or walkouts.</p>')
+guests=[customer(0),customer(2),customer(6)];guests.forEach((g,i)=>{g.d=i;g.extra='';g.recipe=drinks[i][1]});ledger();table();feedback('Select a shift or practise without time limits.')
+
 </script>
 
 </body></html>
