@@ -1,0 +1,52 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>What Would Your BL Manhwa Be Called? • OkiVerse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171619;color:#fff4e8;font:17px/1.5 system-ui}main{max-width:790px;margin:auto;padding:22px 5%}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,small{font:bold 11px/1.7 system-ui;letter-spacing:2px;text-transform:uppercase;color:#ffcfaa}header{border-bottom:1px solid #52494e;padding-bottom:15px;margin-bottom:24px}h1,h2{font:normal clamp(32px,6vw,52px)/1.08 Georgia;margin:18px 0}i{color:#ffacb9}p{color:#ddd3d7}button{background:transparent;color:inherit;border:1px solid #73616d;border-radius:13px;font:inherit;padding:14px 18px;cursor:pointer}button:hover,button:focus-visible{background:#422837;border-color:#ffb0bd}button:focus-visible{outline:2px solid #82eaf2}b{color:#ffb9bb;margin-right:14px}.option{display:block;width:100%;text-align:left;margin:10px 0}.go,.go:hover{background:#ffbfbd;color:#301729;font-weight:bold;width:100%}.cover{position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(circle at 23% 42%,#aa5062,transparent 42%),linear-gradient(125deg,#632a45,#201a37 85%);padding:32px 7%;outline:1px solid #f1c99099;outline-offset:-11px;text-align:center}.cover h1{font-size:clamp(34px,6vw,54px);text-shadow:0 2px 7px #351828}.cover svg{width:100%;height:128px;display:block}.cover small{color:#ffe3bb}footer{margin-top:20px}progress{width:100%;height:7px;accent-color:#ffb8b6}textarea{width:100%;height:160px;background:#211d24;color:white}article{border-left:2px solid #e99fa9;padding-left:18px;margin:22px 0}#stage:focus{outline:none}
+</style><main><header>✧ Okiana’s Oddities <span>OkiVerse　/　BL</span></header><div id=stage tabindex=-1></div></main>
+<script>
+const stage=document.querySelector('#stage'),a=[];
+const worlds=[
+['The last train leaves with both your bags.','Last Train','Platform Nine','The station attendant hands you one lost-property ticket. Both bags were checked in under your name.','a train ticket punched twice'],
+['You both turn up to sign the lease for the same apartment.','Room 404','The Spare Key','The landlord swears you applied as a couple. The application even has a photo of you holding hands.','a brass key marked 404'],
+['A caller knows your real name on air. He’s standing outside the studio.','Dead Air','Two A.M.','The caller starts reading a love letter you wrote at nineteen. You never sent it.','a cassette labelled PLAY ALONE'],
+['You’re hired to photograph a wedding. The groom asks you to help him escape.','Runaway Groom','The Wedding Exit','You smuggle him out through the kitchen. In the getaway car, you find a second suit in your size.','a torn wedding invitation']
+];
+const men=[
+['Your best friend. He still has your mum’s spare key.','My Best Friend','He calls your mum to say you’ll be home late. She asks if he’s finally told you.'],
+['Your ex. You recognise the stupid haircut before you see his face.','My Ex','He still wears the watch you gave him. It stopped on the night you broke up.'],
+['Your rival. He beats you at absolutely everything.','My Rival','For once, he lets you win. That scares you more than anything else tonight.'],
+['A stranger with your handwriting tattooed on his wrist.','The Stranger','He covers his wrist when you stare. “You said I’d forget you otherwise.”']
+];
+const twists=[
+['A receipt dated tomorrow.','Tomorrow','“We get one more try,” he says. The clock rolls back to midnight.'],
+['A handwritten list of excuses to see you. All 37 are crossed out.','Excuse No. 38','At the bottom he’s added one last line. “Just ask him out, idiot.”'],
+['A surveillance photo. Someone has circled both your faces.','Under Watch','His phone lights up. “You were supposed to follow him. Why are you holding his hand?”'],
+['Two rings on a chain. One fits you perfectly.','The Other Ring','He slips on the other ring. “Before you ask, yes, you were the one who proposed.”']
+];
+const endings=[
+['“Tell me everything. I’ll decide whether I stay.”','Slow burn','He starts with the part that makes him look worst. By sunrise, you’re still there.'],
+['“Can I kiss you first? I’ve had a very long night.”','First kiss','He says yes so quickly your noses collide. Neither of you gets the second attempt wrong.'],
+['“You’ve got ten seconds to run. I’m coming with you.”','Partners in crime','You make it three streets before he admits he has no plan. Good thing you do.'],
+['“Pick me up at seven. And bring flowers.”','Romantic comedy','He turns up at six forty with a florist in the passenger seat. Apparently you never said which flowers.']
+];
+function result([w,m,t,e]){
+let W=worlds[w],M=men[m],T=twists[t],E=endings[e];
+let title=[M[1]+' Meets Me Tomorrow: '+W[1],M[1]+'’s 38th Excuse: '+W[1],W[1]+' Under Surveillance: '+M[1]+' and Me',M[1]+', Two Rings & '+W[1]][t];
+return [title,['Time loop','Secret crush','Suspense','Forgotten vows'][t]+' · '+E[1],W[3]+' '+M[2],T[2]+' '+E[2]]}
+const art='<svg viewBox="0 0 360 140" aria-hidden="true"><defs><linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fff1c5"/><stop offset="1" stop-color="#f29394"/></linearGradient></defs><circle cx="180" cy="70" r="62" fill="url(#moon)"/><g fill="none" stroke="#f7c894"><ellipse cx="180" cy="70" rx="150" ry="42" transform="rotate(-10 180 70)"/><circle cx="180" cy="70" r="68"/></g><g transform="rotate(-10 180 85)"><rect x="117" y="49" width="126" height="81" rx="4" fill="#ffdfc4"/><path d="M117 49L180 100 243 49M117 130L165 88M243 130L195 88" stroke="#b46a63" fill="none"/><circle cx="180" cy="96" r="15" fill="#a43250"/><text x="180" y="102" text-anchor="middle" fill="#fff0cc">♥</text></g><path fill="#ffedc1" d="M65 25l3 12 11 3-11 3-3 12-3-12-11-3 11-3zM288 78l4 16 14 4-14 4-4 16-4-16-14-4 14-4z"/></svg>';
+function cover(title,label){return '<div class=cover><small>OkiVerse　✦　'+label+'</small>'+art+'<h1>'+title+'</h1></div>'}
+function render(){
+let n=a.length;
+if(n===4){
+let [title,tags,plot,end]=result(a);
+stage.innerHTML=cover(title,'Volume 01')+'<p style="text-align:center">'+tags+'</p><article><small>Chapter one</small><p>'+plot+'</p><small>Final panel</small><p>'+end+'</p></article><button class=go id=copy>Copy my result ♡</button><footer><button id=back>← Change ending</button><button id=reset>New story</button></footer>';
+stage.querySelector('#copy').onclick=async function(){let text=title+'\n'+tags+'\n'+plot+'\n'+end+(location.protocol==='https:'?'\n'+location.href:'');try{await navigator.clipboard.writeText(text);this.textContent='Copied ♡'}catch{let box=document.createElement('textarea');box.value=text;this.after(box);box.select();this.textContent='Select and copy your result';this.disabled=true}};
+stage.querySelector('#reset').onclick=start;
+}else{
+let q=['Where does chapter one go wrong?','Who’s the man at the centre of it all?','He empties his pockets. What falls out?','He reaches for your hand. What’s your line?'][n];
+let context=['You’re the male lead. Your author has just cancelled your quiet evening.',worlds[a[0]]?.[3],men[a[1]]?.[2],twists[a[2]]?.[2]][n];
+stage.innerHTML='<small>Panel 0'+(n+1)+' / 04</small><progress value="'+(n+1)+'" max=4></progress><p>'+context+'</p><h2>'+q+'</h2>'+[worlds,men,twists,endings][n].map((row,i)=>'<button class=option><b>'+'ABCD'[i]+'</b>'+row[0]+'</button>').join('')+'<footer><button id=back>← Back</button></footer>';
+stage.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{a.push(i);render()})}
+stage.querySelector('#back').onclick=()=>{if(a.length){a.pop();render()}else start()};stage.focus()}
+function start(){a.length=0;stage.innerHTML=cover('What Would Your <i>BL Manhwa</i> Be Called?','Just for fun')+'<p>Cast your love interest, choose the plot twist and write the last line. Get your own title, cover and final panel.</p><button class=go>Write me in →</button><footer><small>4 choices　·　64 titles</small><small>256 stories</small></footer>';stage.querySelector('button').onclick=render;stage.focus({preventScroll:true})}
+start()
+</script></html>
