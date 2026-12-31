@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Collection | OkiVerse</title>
+<style>body{margin:12vh auto;background:#191919;color:#efebea;text-align:center;font:16px system-ui}h1{font:italic clamp(36px,7vw,76px) Georgia;margin:24px}small,button{color:#87edf7;letter-spacing:2px}progress{width:min(80%,340px);accent-color:#ff9db2}button{border:1px solid;border-radius:24px;padding:14px;background:none;cursor:pointer}</style>
+<small>✦ OKIVERSE</small><h1>The Collection</h1><progress max="19" value="0" aria-label="Loading collection"></progress><p role="status">Opening the games…</p><button hidden onclick="location.reload()">Try again</button>
+<script>
+(async()=>{
+ const progress=document.querySelector('progress'),status=document.querySelector('p');
+ try{
+ const pieces=await Promise.all(Array.from({length:19},async(_,i)=>{
+ const url='./v18/part-'+String(i).padStart(2,'0')+'.bin';
+ for(let attempt=0;attempt<3;attempt++){
+ try{
+ const response=await fetch(url,{cache:attempt?'reload':'default'});
+ if(!response.ok)throw Error(response.status);
+ const chunk=await response.arrayBuffer();
+ if(chunk.byteLength!==(i===18?146112:720000))throw Error('Incomplete download');
+ progress.value++;return chunk;
+ }catch(e){if(attempt===2)throw e;await new Promise(r=>setTimeout(r,1000))}
+ }
+ }));
+ const html=await new Blob(pieces).text();
+ if(!html.startsWith('<!doctype html>')||!html.includes('Write My Story'))throw Error('Incomplete collection');
+ document.open();document.write(html);document.close();
+ }catch(e){status.textContent='The collection couldn’t load. Please try again.';document.querySelector('button').hidden=false}
+})();
+</script></html>
