@@ -1,0 +1,91 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BL Claw Machine · OkiVerse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--a:#ffadcd;--b:#87f8ed;--t:#42243f;--bg:#160f22;background:radial-gradient(ellipse at top,var(--t),transparent 70%),var(--bg);color:#fff6ee;min-height:100vh;font:15px/1.45 system-ui;padding:18px}body.g1{--a:#abf4d8;--b:#ffe09b;--t:#193e43;--bg:#09171f}body.g2{--a:#ffd39d;--b:#c5ecbe;--t:#603632;--bg:#211519}main{max-width:980px;margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid #ffffff30;padding-bottom:12px}small,header b{color:var(--a);font:bold 11px system-ui;letter-spacing:2px;text-transform:uppercase}h1,h2{font:normal clamp(31px,5vw,52px)/1.05 Georgia;margin:20px 0 8px}h2{font-size:26px;margin:8px 0}p{color:#e1d6d8;margin:8px 0 15px}button,select{cursor:pointer;color:inherit;background:var(--t);border:1px solid #ffffff40;border-radius:12px;padding:11px 14px;font:600 14px system-ui;touch-action:manipulation}button:hover,button:focus-visible{border-color:var(--b)}button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}.go{background:var(--a);color:var(--bg);border:0}.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:18px auto}.panel,dialog{background:color-mix(in srgb,var(--bg) 88%,var(--t));border:1px solid #ffffff29;border-radius:22px;padding:18px;min-width:0;box-shadow:0 16px 46px #0002}dialog{color:inherit;width:min(680px,95vw);max-height:88dvh}dialog::backdrop{background:#080613df}img{display:block;object-fit:cover;width:100%;aspect-ratio:1;border-radius:50%}.stat{color:var(--b);font-weight:700}.wide{width:100%}.stack{display:grid;gap:10px;align-content:start}.note{padding:12px;background:#ffffff0b;border-radius:12px;color:var(--b)}footer{font-size:12px;text-align:center;opacity:.75;margin-top:14px}.chip{background:#ffffff12;padding:6px 12px;border-radius:20px}#close{float:right}button{user-select:none}
+@media(max-width:730px){body{padding:10px;font-size:14px}.layout{grid-template-columns:1fr;gap:10px;margin:10px auto}.panel{padding:12px}button,select{padding:10px;font-size:13px}h1{margin-top:12px}}
+a{color:var(--a);text-decoration:none}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:18px}nav a{font-size:13px;padding:7px 11px;border-radius:30px;border:1px solid #ffffff28}nav a[aria-current],nav a:hover{background:var(--a);color:var(--bg)}button:focus-visible,a:focus-visible{outline:2px solid var(--b);outline-offset:2px}body:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}#last img{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}@media(max-width:480px){.layout{gap:8px}header{padding-bottom:7px}h1{font-size:29px}#root>p{margin:5px 0}#controls button{padding:9px}#clock{letter-spacing:1px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><body class=g0><main><header><b><a href="../collection/">‹ OkiVerse</a>　 /　 Arcade 01</b><button id=help>How to play</button></header><h1>BL Claw Machine</h1><div id=root></div><nav><a aria-current="page" href="../claw-machine/">BL Claw Machine</a><a  href="../connect-the-couples/">Connect the Couples</a><a  href="../bl-cafe/">BL Café</a></nav><footer id=save>Progress saves in this browser.</footer></main><dialog id=modal><button id=close>Close ×</button><div id=content></div></dialog>
+<script src="../arcade/portraits0.js"></script><script src="../arcade/portraits1.js"></script><script src="../arcade/portraits2.js"></script><script src="../arcade/portraits3.js"></script><script src="../arcade/portraits4.js"></script><script src="../arcade/portraits5.js"></script><script>
+const people=window.okiFaces,$=id=>document.getElementById(id),face=i=>'<img draggable="false" alt="'+people[i][0]+'" src="data:image/webp;base64,'+people[i][2]+'">',nameOf=i=>people[i][0],series=i=>people[i][1],rand=n=>Math.floor(Math.random()*n),mix=a=>{for(let j=a.length-1;j>0;j--){let k=rand(j+1);[a[j],a[k]]=[a[k],a[j]]}return a},range=n=>Array.from({length:n},(_,i)=>i),key='okiArcade0-v1'
+let data={}
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{$('save').textContent='Storage unavailable. Progress lasts for this session.'}}
+try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}save()
+function show(html){$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
+$('close').onclick=()=>$('modal').close()
+</script>
+<style>
+#case{position:relative;aspect-ratio:1.2;overflow:hidden;border:5px solid #925787;border-radius:18px;background:linear-gradient(100deg,#ffffff12,transparent 40%),radial-gradient(ellipse at bottom,#773c71,#291a44 75%);box-shadow:inset 0 0 25px #0009,0 0 14px #f487b531;touch-action:none}
+#case:before{content:'✦　  ✧　  ✦　  ✧　  ✦';position:absolute;top:5%;width:100%;text-align:center;color:#ffe399;letter-spacing:5px}
+#case:after{content:'';position:absolute;bottom:0;left:0;right:0;height:4%;background:repeating-linear-gradient(115deg,#ffbacc 0 18px,#943d70 18px 35px)}
+#bin{position:absolute;left:0;bottom:0;background:#140c20;border:3px solid var(--b);border-radius:12px;width:19%;height:23%;text-align:center;color:var(--b);padding-top:5%;font-weight:bold;font-size:12px}
+.charm{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--rim);border-radius:50%;box-shadow:0 4px 0 #572850,0 0 8px var(--rim);padding:2px;background:#fff7}
+.charm:before{content:'';position:absolute;top:-23%;left:40%;width:15%;height:15%;border:2px solid #ffde87;border-radius:50%}
+#arm{position:absolute;width:18%;transform:translate(-50%,-100%);z-index:3;overflow:visible}#wire{position:absolute;top:0;width:5px;background:#cfdae8;transform:translateX(-50%)}#aim{position:absolute;top:0;bottom:0;border-left:1px dashed #9fffffa1}
+#controls{display:flex;gap:8px;margin-top:13px}#controls button{flex:1;font-size:18px;touch-action:none}#controls .go{flex:2}
+#album{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}#album div{text-align:center;font-size:13px;padding:9px;background:#ffffff0b;border-radius:12px}#album img{margin:0 auto 6px;width:84%}.locked img{filter:brightness(.19) grayscale(1)}
+#last{display:flex;gap:12px;align-items:center}#last img{width:72px}
+</style>
+<script>
+data.bag??={};data.coins??=10
+const bag=data.bag,tiers=['Common','Rare','Epic','Legendary'],colors=['#fff3e0','#75eaff','#d29aff','#ffcc55'],tier=i=>i%8<4?0:i%8<6?1:i%8===6?2:3
+$('root').innerHTML=`<p>Line up the claw with a gold loop. Collect both partners for two bonus tokens.</p>
+<div class=layout><section class=panel><div class=row style="margin-bottom:12px"><select id=machine aria-label="Choose machine"><option>All charms</option><option>After dark</option><option>Heartbeats</option><option>Omegaverse</option></select><b class=stat id=coins></b></div>
+<div id=case><div id=aim></div><div id=bin>PRIZE</div><div id=prizes></div><div id=wire></div>
+<svg id=arm viewBox="0 0 90 72"><g fill=none stroke="#dfedf7" stroke-linecap=round stroke-width=7><path id=left d="M34 20 L9 46 L17 67"/><path id=right d="M56 20 L81 46 L73 67"/></g><rect x=22 y=2 width=46 height=27 rx=11 fill="#ef77a5" stroke="#ffdfeb" stroke-width=4 /><circle cx=45 cy=16 r=6 fill="#ffed87"/></svg></div>
+<div id=controls><button id=l aria-label="Move left">◀</button><button class=go id=drop>Drop · 1</button><button id=r aria-label="Move right">▶</button></div></section>
+<section class="panel stack"><small>Prize counter</small><h2 id=count></h2><div id=last class=note role=status>Tap the glass to aim, then press Drop.</div><button id=open>View collection</button><button id=trade></button><button id=refill>Restock prizes · Free</button><button hidden id=free class=go>Claim 5 free tokens</button><div id=rarity></div></section></div>`
+$('rarity').innerHTML=tiers.map((t,j)=>'<div class=row style="margin:9px 0;color:'+colors[j]+'"><b>● '+t+'</b><span>'+people.filter((_,i)=>tier(i)===j).length+' charms</span></div>').join('')
+let x=46,busy=false,pile=[],timer
+function stats(){ $('machine').disabled=busy; $('open').disabled=busy;
+ $('coins').textContent='◉ '+data.coins+' tokens'
+ $('count').textContent=Object.keys(bag).length+' / 48 charms'
+ let d=Object.values(bag).reduce((a,v)=>a+v-1,0)
+ $('trade').textContent='Trade duplicates · '+d+' tokens';$('trade').disabled=!d||busy
+ $('free').hidden=!!data.coins||busy;$('drop').disabled=!data.coins||busy;$('refill').disabled=busy;save()
+}
+function stock(){
+ let mode=$('machine').selectedIndex
+ let pool=mix(range(48).filter(i=>!mode||Math.floor(i/16)===mode-1))
+ $('case').style.backgroundColor=['#291a44','#5c203d','#15414b','#3b285f'][mode]
+ $('case').style.backgroundImage='radial-gradient(ellipse at bottom,'+['#773c71','#c04d6e','#249896','#815dc7'][mode]+',transparent 80%)'
+ pile=range(8).map(j=>({id:pool[j],x:27+j%4*19+(j>3?5:0),y:j<4?60:82}))
+ paint()
+}
+function updatePrize(p){let node=$('prizes').children[pile.indexOf(p)];node.style.left=p.x+'%';node.style.top=p.y+'%'}
+function paint(){$('prizes').innerHTML=pile.map(p=>'<div class=charm style="left:'+p.x+'%;top:'+p.y+'%;--rim:'+colors[tier(p.id)]+'">'+face(p.id)+'</div>').join('')}
+function arm(a,y=30,closed=false){
+ $('aim').style.left=$('arm').style.left=$('wire').style.left=a+'%';$('arm').style.top=$('wire').style.height=y+'%'
+ $('left').setAttribute('d',closed?'M34 20 L21 45 L40 67':'M34 20 L9 46 L17 67')
+ $('right').setAttribute('d',closed?'M56 20 L69 45 L50 67':'M56 20 L81 46 L73 67')
+}
+function move(n){if(!busy)arm(x=Math.max(10,Math.min(91,n)))}
+function tween(ms,f){return new Promise(done=>{let start=performance.now();function step(t){let k=Math.min(1,Math.max(0,(t-start)/ms));f(k*k*(3-2*k));if(k<1)requestAnimationFrame(step);else done()}requestAnimationFrame(step)})}
+async function drop(){
+ if(busy||!data.coins)return
+ busy=true;data.coins--;stats()
+ let p=pile.filter(o=>Math.abs(o.x-x)<7.6).sort((a,b)=>a.y-b.y)[0],depth=p?p.y-8:84,off=p?Math.abs(p.x-x):10
+ await tween(600,k=>arm(x,30+(depth-30)*k))
+ const slip=off>3&&Math.random()<(off-3)/4
+ await tween(620,k=>{let y=depth+(30-depth)*k;arm(x,y,true);if(p){p.y=y+8;updatePrize(p)}})
+ let msg='Missed! Try lining up the dotted guide with a loop.'
+ if(p&&slip){await tween(300,k=>{arm(x);p.y=38+(depth-30)*k;updatePrize(p)});msg='It slipped! Centre the claw for a secure catch.'}
+ if(p&&!slip){
+ let from=p.x
+ await tween(750,k=>{arm(x+(10-x)*k,30,true);p.x=from+(10-from)*k;updatePrize(p)})
+ await tween(320,k=>{arm(10);p.y=38+58*k;updatePrize(p)})
+ let i=p.id,bonus=!bag[i]&&bag[i^1];bag[i]=(bag[i]||0)+1;if(bonus)data.coins+=2
+ msg=face(i)+'<div><b>'+nameOf(i)+'</b><br>'+tiers[tier(i)]+' · '+(bonus?'Couple! +2 tokens':bag[i]>1?'Duplicate':'New charm')+'</div>'
+ pile=pile.filter(o=>o!==p);if(!pile.length)stock();else paint()
+ await tween(400,k=>arm(10+(x-10)*k))
+ }
+ $('last').innerHTML=msg;busy=false;arm(x);stats()
+}
+$('case').onpointerdown=e=>{let b=$('case').getBoundingClientRect();move((e.clientX-b.left)*100/b.width)}
+for(let id of ['l','r']){let b=$(id),step=()=>move(x+(id==='l'?-1:1));b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);clearInterval(timer);step();timer=setInterval(step,32)};b.onlostpointercapture=()=>clearInterval(timer);b.onclick=e=>{if(!e.detail)step()}}
+document.onkeydown=e=>{if($('modal').open)return;if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();move(x+(e.key==='ArrowLeft'?-1:1))}if(e.code==='Space'&&e.target===document.body){e.preventDefault();drop()}}
+$('drop').onclick=drop;$('refill').onclick=stock;$('free').onclick=()=>{data.coins=5;stats()}
+$('trade').onclick=()=>{for(let i in bag){data.coins+=bag[i]-1;bag[i]=1}stats()}
+$('open').onclick=()=>show('<h2>Charm album</h2><p>'+range(24).filter(j=>bag[j*2]&&bag[j*2+1]).length+' of 24 couples collected</p><div id=album>'+people.map(([n,t],i)=>'<div class="'+(bag[i]?'':'locked')+'">'+face(i)+'<b>'+n+'</b><br>'+t+'<br><span style="color:'+colors[tier(i)]+'">'+tiers[tier(i)]+' × '+(bag[i]||0)+'</span></div>').join('')+'</div>')
+$('help').onclick=()=>show('<h2>Charm club</h2><p>Choose a themed machine to narrow the pool to 16 charms. Restocking costs nothing. Tap the glass or hold the arrows to aim. Drop grabs the first loop in reach. A centred hit always holds, but an edge catch can slip. Clear the upper row to reach the lower charms, or restock freely.</p><p>Trade extra copies for tokens. Your first complete pair earns two tokens. Out of plays? Claim five more for free.</p>')
+$('machine').onchange=stock;stock();arm(x);stats()
+</script>
+
+</body></html>

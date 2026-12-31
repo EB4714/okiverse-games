@@ -1,0 +1,106 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Connect the Couples · OkiVerse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--a:#ffadcd;--b:#87f8ed;--t:#42243f;--bg:#160f22;background:radial-gradient(ellipse at top,var(--t),transparent 70%),var(--bg);color:#fff6ee;min-height:100vh;font:15px/1.45 system-ui;padding:18px}body.g1{--a:#abf4d8;--b:#ffe09b;--t:#193e43;--bg:#09171f}body.g2{--a:#ffd39d;--b:#c5ecbe;--t:#603632;--bg:#211519}main{max-width:980px;margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid #ffffff30;padding-bottom:12px}small,header b{color:var(--a);font:bold 11px system-ui;letter-spacing:2px;text-transform:uppercase}h1,h2{font:normal clamp(31px,5vw,52px)/1.05 Georgia;margin:20px 0 8px}h2{font-size:26px;margin:8px 0}p{color:#e1d6d8;margin:8px 0 15px}button,select{cursor:pointer;color:inherit;background:var(--t);border:1px solid #ffffff40;border-radius:12px;padding:11px 14px;font:600 14px system-ui;touch-action:manipulation}button:hover,button:focus-visible{border-color:var(--b)}button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}.go{background:var(--a);color:var(--bg);border:0}.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:18px auto}.panel,dialog{background:color-mix(in srgb,var(--bg) 88%,var(--t));border:1px solid #ffffff29;border-radius:22px;padding:18px;min-width:0;box-shadow:0 16px 46px #0002}dialog{color:inherit;width:min(680px,95vw);max-height:88dvh}dialog::backdrop{background:#080613df}img{display:block;object-fit:cover;width:100%;aspect-ratio:1;border-radius:50%}.stat{color:var(--b);font-weight:700}.wide{width:100%}.stack{display:grid;gap:10px;align-content:start}.note{padding:12px;background:#ffffff0b;border-radius:12px;color:var(--b)}footer{font-size:12px;text-align:center;opacity:.75;margin-top:14px}.chip{background:#ffffff12;padding:6px 12px;border-radius:20px}#close{float:right}button{user-select:none}
+@media(max-width:730px){body{padding:10px;font-size:14px}.layout{grid-template-columns:1fr;gap:10px;margin:10px auto}.panel{padding:12px}button,select{padding:10px;font-size:13px}h1{margin-top:12px}}
+a{color:var(--a);text-decoration:none}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:18px}nav a{font-size:13px;padding:7px 11px;border-radius:30px;border:1px solid #ffffff28}nav a[aria-current],nav a:hover{background:var(--a);color:var(--bg)}button:focus-visible,a:focus-visible{outline:2px solid var(--b);outline-offset:2px}body:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}#last img{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}@media(max-width:480px){.layout{gap:8px}header{padding-bottom:7px}h1{font-size:29px}#root>p{margin:5px 0}#controls button{padding:9px}#clock{letter-spacing:1px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><body class=g1><main><header><b><a href="../collection/">‹ OkiVerse</a>　 /　 Arcade 02</b><button id=help>How to play</button></header><h1>Connect the Couples</h1><div id=root></div><nav><a  href="../claw-machine/">BL Claw Machine</a><a aria-current="page" href="../connect-the-couples/">Connect the Couples</a><a  href="../bl-cafe/">BL Café</a></nav><footer id=save>Progress saves in this browser.</footer></main><dialog id=modal><button id=close>Close ×</button><div id=content></div></dialog>
+<script src="../arcade/portraits0.js"></script><script src="../arcade/portraits1.js"></script><script src="../arcade/portraits2.js"></script><script src="../arcade/portraits3.js"></script><script src="../arcade/portraits4.js"></script><script src="../arcade/portraits5.js"></script><script>
+const people=window.okiFaces,$=id=>document.getElementById(id),face=i=>'<img draggable="false" alt="'+people[i][0]+'" src="data:image/webp;base64,'+people[i][2]+'">',nameOf=i=>people[i][0],series=i=>people[i][1],rand=n=>Math.floor(Math.random()*n),mix=a=>{for(let j=a.length-1;j>0;j--){let k=rand(j+1);[a[j],a[k]]=[a[k],a[j]]}return a},range=n=>Array.from({length:n},(_,i)=>i),key='okiArcade1-v1'
+let data={}
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{$('save').textContent='Storage unavailable. Progress lasts for this session.'}}
+try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}save()
+function show(html){$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
+$('close').onclick=()=>$('modal').close()
+</script>
+<style>
+#board{position:relative;display:grid;background:#0a1c24;touch-action:none;user-select:none;aspect-ratio:1;border:1px solid #ffffff3d;border-radius:13px;overflow:hidden}
+.cell{border:1px solid #ffffff12;display:grid;place-items:center;position:relative}
+.cell img{width:81%;position:absolute;border:3px solid var(--c);z-index:2;background:#0b1118}
+.cell i{position:absolute;bottom:2%;right:4%;z-index:3;background:var(--c);border-radius:30px;padding:0 5px;color:#071923;font:bold 12px system-ui}
+#board svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#pairs>div{display:flex;align-items:center;gap:8px;font-size:13px;border-left:4px solid var(--c);padding:5px 8px;background:#ffffff08;border-radius:7px;margin:5px 0}
+#pairs img{width:32px;flex:none}#pairs span{flex:1}#pairs b{display:block;color:var(--c)}
+</style>
+<script>
+$('root').innerHTML=`<p>Drag between matching numbers. Fill every square without crossing paths.</p><div class=layout><section class="panel stack"><div class=row><select id=level aria-label="Puzzle"></select><b id=filled class=stat></b></div><div id=board></div><div class=row><button id=undo>Undo</button><button id=clear>Reset</button><button id=hint>Hint ✦</button><button id=next class=go>Next →</button></div><div id=msg class=note role=status></div></section><section class=panel><small>Match list</small><h2 id=score></h2><div id=pairs></div></section></div>`
+let seed=789,random=n=>Math.floor(((seed=seed*16807%2147483647)/2147483647)*n)
+const colors=['#ffa6ba','#7adcf8','#ffe18a','#9ce6ab','#cfb1ff','#ff9863','#ebf6ff']
+function make(l){
+ let n=4+Math.floor(l/6),total=n*n,near=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1
+ let path=range(total).map(j=>Math.floor(j/n)%2?j+n-1-2*(j%n):j)
+ for(let i=0;i<300;i++){
+ if(random(2))path.reverse()
+ let k=path.findIndex((v,j)=>j>1&&near(path[0],v))
+ if(k>1)path=path.slice(0,k).reverse().concat(path.slice(k))
+ }
+ let count=n-1+(l%2),parts=[]
+ for(let i=count;i>0;i--){let len=i===1?path.length:Math.min(path.length-3*(i-1),Math.max(3,Math.floor(path.length/i)+random(3)-1));parts.push(path.splice(0,len))}
+ return {n,near,parts}
+}
+const levels=range(24).map(make)
+data.solved??=[]
+let l=data.level||0,paths,historyList,drag=null,ends,board,ids
+const label=j=>'Level '+(j+1)+' · '+levels[j].n+'×'+levels[j].n+(data.solved.includes(j)?' ✓':'')
+function init(j){
+ l=j;data.level=l;save();board=levels[l];drag=null;paths=board.parts.map(()=>[]);historyList=[];ends={};ids=paths.map((_,i)=>((l*7+i*5)%24)*2)
+ $('level').replaceChildren(...levels.map((_,j)=>new Option(label(j),j)));$('level').value=l
+ const b=$("board");b.style.gridTemplateRows="repeat("+board.n+",1fr)";b.style.gridTemplateColumns='repeat('+board.n+',1fr)'
+ board.parts.forEach((p,i)=>{ends[p[0]]=[i,0];ends[p.at(-1)]=[i,1]})
+ b.innerHTML=range(board.n**2).map(k=>{
+ let e=ends[k];return '<div class=cell data-k="'+k+'">'+(e?face(ids[e[0]]+e[1])+'<i>'+(e[0]+1)+'</i>':'')+'</div>'}).join('')+'<svg viewBox="0 0 '+board.n+' '+board.n+'"></svg>'
+ for(let k in ends)b.children[k].style.setProperty('--c',colors[ends[k][0]])
+ render()
+}
+function complete(p){return p.length>1&&!!ends[p.at(-1)]}
+function render(message){
+ let n=board.n,done=paths.filter(complete).length,used=new Set([...Object.keys(ends).map(Number),...paths.flat()]).size
+ $('board').lastChild.innerHTML=paths.map((p,i)=>'<polyline points="'+p.map(x=>(x%n+.5)+','+(Math.floor(x/n)+.5)).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width=".24" stroke-linecap="round" stroke-linejoin="round"/>').join('')
+ $('filled').textContent=used+' / '+n*n+' squares'
+ $('pairs').innerHTML=ids.map((a,i)=>'<div style="--c:'+colors[i]+'">'+face(a)+'<span><b>'+(i+1)+' · '+series(a)+(complete(paths[i])?' ✓':'')+'</b>'+nameOf(a)+' & '+nameOf(a+1)+'</span>'+face(a+1)+'</div>').join('')
+ let win=done===paths.length&&used===n*n
+ if(win&&!data.solved.includes(l)){data.solved.push(l);save();$('level').options[l].text=label(l)}
+ $('next').disabled=!win;$('undo').disabled=!historyList.length
+ $('score').textContent=data.solved.length+' / 24 solved'
+ $('msg').textContent=win?(data.solved.length===24?'All 24 solved! ♥':'Perfect match! All squares filled.'):message||(done===paths.length?'All paired! Extend a route to fill the gaps.':'Start on a portrait or drag from an unfinished line.')
+}
+function remember(){historyList.push(paths.map(p=>p.slice()))}
+let b=$('board')
+function cell(e){let r=b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*board.n/r.width),y=Math.floor((e.clientY-r.top)*board.n/r.height);return x<0||x>=board.n||y<0||y>=board.n?-1:x+y*board.n}
+b.onpointerdown=e=>{
+ if(drag!==null)return
+ let k=cell(e),i=ends[k]?.[0]??paths.findIndex(p=>p.includes(k))
+ if(i<0)return
+ b.setPointerCapture(e.pointerId);remember();drag=i;paths[i]=ends[k]?[k]:paths[i].slice(0,paths[i].indexOf(k)+1);render()
+}
+b.onpointermove=e=>{
+ if(drag===null)return
+ let k=cell(e),p=paths[drag],a=p.at(-1)
+ if(k<0||k===a)return
+ if(!board.near(a,k)){
+ if(a%board.n!==k%board.n&&Math.floor(a/board.n)!==Math.floor(k/board.n))return
+ let step=Math.sign(k-a)*(a%board.n===k%board.n?board.n:1)
+ for(let j=a+step;j!==k;j+=step)if(!extend(j))return
+ }
+ extend(k)
+}
+function extend(k){
+ let p=paths[drag]
+ if(p.includes(k))p.splice(p.indexOf(k)+1)
+ else if(complete(p)||ends[k]&&ends[k][0]!==drag||paths.some(q=>q.includes(k)))return false
+ else p.push(k)
+ render();return true
+}
+b.onlostpointercapture=b.onpointerup=()=>drag=null
+$('level').onchange=e=>init(+e.target.value)
+$('next').onclick=()=>init((l+1)%24)
+$('undo').onclick=()=>{paths=historyList.pop();render()}
+$('clear').onclick=()=>{remember();paths=paths.map(()=>[]);render()}
+$('hint').onclick=()=>{
+ let i=board.parts.findIndex((p,j)=>p.join()!=paths[j].join()&&p.join()!=paths[j].slice().reverse().join())
+ if(i<0)return
+ remember();let route=board.parts[i];paths=paths.map((p,j)=>j===i?route.slice():p.some(k=>route.includes(k))?[]:p);render('Route '+(i+1)+' shown. Conflicting lines were cleared.')
+}
+$('help').onclick=()=>show('<h2>Connect the Couples</h2><p>Draw up, down, left or right. Start at either end of a matching number. Drag backwards to shorten a line, or start again at a portrait. All tiles must be covered.</p><p>Hint draws one route and clears lines that block it. Undo reverses a move or a hint. Pick any level from the menu.</p>')
+init(l)
+</script>
+
+</body></html>
