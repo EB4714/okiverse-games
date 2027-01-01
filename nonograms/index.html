@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>OkiVerse Nonograms</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 system-ui;min-height:100vh;padding:2vw}main{max-width:1040px;margin:auto;background:var(--paper);box-shadow:0 10px 40px #25102838;border-radius:8px;padding:clamp(10px,3vw,36px);border-left:8px dotted var(--desk)}nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}nav{padding-bottom:14px;border-bottom:1px dashed;margin-bottom:16px}a{margin-right:auto;text-decoration:none;color:inherit;font:bold 21px Georgia}button,input,select,textarea{background:var(--paper);color:inherit;max-width:100%;font:600 14px system-ui;border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:8px;padding:10px;cursor:pointer}button:hover,.on{background:var(--accent);color:var(--paper)}button:disabled{opacity:.5}.hero{display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:12px;padding:18px;background:repeating-linear-gradient(transparent 0 30px,#889bb52b 30px 31px)}h1,h2{font:bold clamp(38px,6.2vw,70px)/1 Georgia;letter-spacing:-.045em;margin:14px 0}h2{font-size:30px}em,.tag{color:var(--accent)}.tag{font:bold 13px monospace;letter-spacing:1px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(173px,100%),1fr));gap:10px;margin:14px 0}.grid button{text-align:left}.grid select{width:100%;display:block;margin-top:4px}.panel{background:#88889b15;padding:14px;border-radius:13px;margin:14px 0}small{display:block;font-weight:400;margin:5px 0}figure{margin:14px;position:relative;padding:8px;background:white;box-shadow:2px 4px 16px #2311303b;transform:rotate(4deg);max-width:248px}figure:before{content:'';position:absolute;top:-10px;left:28%;width:45%;height:23px;transform:rotate(-8deg);background:#eab47dcc}img{width:100%;display:block;max-height:270px;object-fit:contain}.mini{image-rendering:pixelated;width:100%;max-width:240px;background:#fff}.album img{height:160px}.album button{border:4px solid var(--frame)}#scroll{max-height:65vh;overflow:auto;background:white;overscroll-behavior:contain;margin:10px auto;color:#241f3b;position:relative;max-width:100%;width:max-content}#board{display:grid;user-select:none;touch-action:none;width:max-content}#board.pan{touch-action:pan-x pan-y}.sq,.cl{display:flex;align-items:center;justify-content:center;border:solid #b6b2bf;border-width:0 1px 1px 0;font:bold var(--fs) system-ui}.sq{position:relative}.sq.lock:before{content:'';width:22%;height:22%;background:#e8ab21;position:absolute;top:0;left:0}.cl{position:sticky;z-index:2;gap:2px;background:#ede9e1;font-size:12px}.cl i{color:white;border-radius:3px;padding:0 2px;font-style:normal;min-width:14px;text-align:center;line-height:16px}.done i{text-decoration:line-through;opacity:.55}.across{left:0;justify-content:flex-end;padding-right:3px}.down{top:0;flex-direction:column;justify-content:flex-end;padding-bottom:3px}.corner{left:0;top:0;z-index:3}.wrong{box-shadow:inset 0 0 0 3px #f53}.focus{outline:2px solid #faad25;outline-offset:-2px}.left{flex-direction:row-reverse;justify-content:flex-start}.motion section{animation:turn .23s ease-out}.motion .pop{animation:turn .14s}@keyframes turn{from{opacity:.3;transform:translateY(5px)}}@media(max-width:580px){main{border:0}.hero{padding:6px;display:block;position:relative}.hero figure{position:absolute;right:0;top:30px;width:22%;margin:0;padding:4px}.hero h1{font-size:clamp(23px,8vw,34px)}.hero .tag{font-size:11px}.hero p{margin-top:26px}h1{font-size:34px}button{padding:9px;font-size:13px}.grid{grid-template-columns:1fr 1fr}.grid>*{min-width:0}nav a{width:100%}.row{gap:4px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:350px){.hero figure{display:none}}.hero figure img{aspect-ratio:1;object-fit:cover}#readout{font:600 14px/1.55 monospace;overflow-wrap:anywhere}#readout b{display:inline-block;padding:0 3px;margin:1px;color:white;border-radius:4px}</style><main><nav><a href="../collection/">♡ OkiVerse</a><button onclick="home()">Books</button><button onclick="creator()">Create</button><button onclick="album()">Gallery</button><button onclick="records()">Rewards</button><button onclick="stylePage()">Desk</button></nav><div id=app>Opening the puzzle book…</div><p id=warn role=status></p></main>
+<script src=logic.js></script><script>const books=[]</script>
+<script src=book0.js></script>
+<script src=book1.js></script>
+<script src=book2.js></script>
+<script src=book3.js></script>
+<script src=book4.js></script>
+<script src=book5.js></script>
+<script src=book6.js></script>
+<script src=book7.js></script>
+<script src=book8.js></script>
+<script src=book9.js></script>
+<script>const pics=[]</script>
+<script src=../tile-match/art0.js></script>
+<script src=../tile-match/art1.js></script>
+<script src=../tile-match/art2.js></script>
+<script src=../tile-match/art3.js></script>
+<script src=../tile-match/art4.js></script>
+<script src=../tile-match/art5.js></script>
+<script src=../tile-match/art6.js></script>
+<script src=../tile-match/art7.js></script>
+<script src=../tile-match/data.js></script><script src=../tiers/people.js></script>
+<script src=../tiers/p0.js></script>
+<script src=../tiers/p1.js></script>
+<script src=../tiers/p2.js></script>
+<script src=../tiers/p3.js></script>
+<script src=../tiers/p4.js></script>
+<script src=../tiers/p5.js></script>
+<script src=../tiers/p6.js></script>
+<script src=../arcade/portraits0.js></script>
+<script src=../arcade/portraits1.js></script>
+<script src=../arcade/portraits2.js></script>
+<script src=../arcade/portraits3.js></script>
+<script src=../arcade/portraits4.js></script>
+<script src=../arcade/portraits5.js></script>
+<script src=app.js></script></html>
