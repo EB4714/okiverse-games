@@ -15,6 +15,7 @@ function page(s){$('app').innerHTML=s;save();scrollTo(0,0)}
 function sel(k,title,l,fn='save()'){return '<label>'+title+'<select onchange="d.'+k+'=+this.value;'+fn+'">'+opt(l,d[k])+'</select></label>'}
 function home(){let i=ids[d.who],s=d.who%10
 page(`<section class=hero><canvas id=hero width=460 height=260></canvas><b>OKIVERSE / ARCADE 32</b><h1>Fruity<br>Business</h1>${button('▶ '+modes[d.m]+(d.m===9?' '+d.levels:''),'start()','go')}</section>
+<button style="width:100%;margin-top:12px" onclick="gear();$('views').scrollIntoView()">15 backdrops · Choose a scene →</button>
 <div class=box>${face(i)}<b>${people[i][0]} · ${skills[s]}</b><small>${info[s]} · Bond ${1+Math.floor((d.friends[i]||0)/5)}</small><small>Lv. ${1+Math.floor(d.xp/250)} · ◈ ${d.coins} · ♦ ${d.diamonds}</small></div>
 <div class=grid>${sel('set','Collection',groups,'home()')}${sel('hard','Difficulty',['Easy','Normal','Hard'])}</div>
 ${d.m==11?'<div class=grid>'+sel('secs','Timer',['30s','60s','120s','Unlimited'])+sel('lives','Lives',['1','3','5','Unlimited'])+sel('bombs','Bombs',['Off','On'])+'</div>':''}
