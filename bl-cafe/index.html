@@ -2,7 +2,39 @@
 <style>
 *{box-sizing:border-box}body{margin:0;--a:#ffadcd;--b:#87f8ed;--t:#42243f;--bg:#160f22;background:radial-gradient(ellipse at top,var(--t),transparent 70%),var(--bg);color:#fff6ee;min-height:100vh;font:15px/1.45 system-ui;padding:18px}body.g1{--a:#abf4d8;--b:#ffe09b;--t:#193e43;--bg:#09171f}body.g2{--a:#ffd39d;--b:#c5ecbe;--t:#603632;--bg:#211519}main{max-width:980px;margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{border-bottom:1px solid #ffffff30;padding-bottom:12px}small,header b{color:var(--a);font:bold 11px system-ui;letter-spacing:2px;text-transform:uppercase}h1,h2{font:normal clamp(31px,5vw,52px)/1.05 Georgia;margin:20px 0 8px}h2{font-size:26px;margin:8px 0}p{color:#e1d6d8;margin:8px 0 15px}button,select{cursor:pointer;color:inherit;background:var(--t);border:1px solid #ffffff40;border-radius:12px;padding:11px 14px;font:600 14px system-ui;touch-action:manipulation}button:hover,button:focus-visible{border-color:var(--b)}button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}.go{background:var(--a);color:var(--bg);border:0}.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:18px auto}.panel,dialog{background:color-mix(in srgb,var(--bg) 88%,var(--t));border:1px solid #ffffff29;border-radius:22px;padding:18px;min-width:0;box-shadow:0 16px 46px #0002}dialog{color:inherit;width:min(680px,95vw);max-height:88dvh}dialog::backdrop{background:#080613df}img{display:block;object-fit:cover;width:100%;aspect-ratio:1;border-radius:50%}.stat{color:var(--b);font-weight:700}.wide{width:100%}.stack{display:grid;gap:10px;align-content:start}.note{padding:12px;background:#ffffff0b;border-radius:12px;color:var(--b)}footer{font-size:12px;text-align:center;opacity:.75;margin-top:14px}.chip{background:#ffffff12;padding:6px 12px;border-radius:20px}#close{float:right}button{user-select:none}
 @media(max-width:730px){body{padding:10px;font-size:14px}.layout{grid-template-columns:1fr;gap:10px;margin:10px auto}.panel{padding:12px}button,select{padding:10px;font-size:13px}h1{margin-top:12px}}
-a{color:var(--a);text-decoration:none}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:18px}nav a{font-size:13px;padding:7px 11px;border-radius:30px;border:1px solid #ffffff28}nav a[aria-current],nav a:hover{background:var(--a);color:var(--bg)}button:focus-visible,a:focus-visible{outline:2px solid var(--b);outline-offset:2px}body:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}#last img{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}@media(max-width:480px){.layout{gap:8px}header{padding-bottom:7px}h1{font-size:29px}#root>p{margin:5px 0}#controls button{padding:9px}#clock{letter-spacing:1px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><body class=g2><main><header><b><a href="../collection/">‹ OkiVerse</a>　 /　 Arcade 03</b><button id=help>How to play</button></header><h1>BL Café</h1><div id=root></div><nav><a  href="../claw-machine/">BL Claw Machine</a><a  href="../connect-the-couples/">Connect the Couples</a><a aria-current="page" href="../bl-cafe/">BL Café</a></nav><footer id=save>Progress saves in this browser.</footer></main><dialog id=modal><button id=close>Close ×</button><div id=content></div></dialog>
+a{color:var(--a);text-decoration:none}nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:18px}nav a{font-size:13px;padding:7px 11px;border-radius:30px;border:1px solid #ffffff28}nav a[aria-current],nav a:hover{background:var(--a);color:var(--bg)}button:focus-visible,a:focus-visible{outline:2px solid var(--b);outline-offset:2px}body:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}#last img{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}@media(max-width:480px){.layout{gap:8px}header{padding-bottom:7px}h1{font-size:29px}#root>p{margin:5px 0}#controls button{padding:9px}#clock{letter-spacing:1px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body.g2{--t:#633629;--a:#ffe09f;--b:#aff1d3;background:radial-gradient(ellipse at top,#754634,#28191b 80%)}
+.g2 main{max-width:1080px}
+.g2 h1{margin:10px 0 0;font-style:italic;color:#ffe7b9}
+.g2 section.panel{background:repeating-linear-gradient(0deg,#683928 0 2px,#814735 3px 43px,#894e39 44px 46px);border:4px solid #bb7952;box-shadow:inset 0 0 20px #311b19aa;padding:12px}
+.g2 #shop{background:linear-gradient(90deg,#ffffff17,transparent),repeating-linear-gradient(90deg,transparent 0 31%,#985638 31% 33.33%),radial-gradient(ellipse at bottom,#82a487 20%,transparent 58%),linear-gradient(#8dceda,#fff0c9 65%,#8ba677 66% 72%,#d29357 72% 75%,#70402f 75%);border-bottom:7px solid #50251d;padding:32px 6px 6px}
+.g2 #shop:before{height:24px;box-shadow:0 5px 10px #60351a66;border-radius:0 0 10px 10px}
+.g2 #guests button{padding:0;background:none;border:0;outline:none;box-shadow:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.g2 #guests em{position:relative;margin:auto 0 9px;padding:7px 4px;background:#fff9ec;border-radius:14px;color:#462120;box-shadow:0 3px #623a2e40;font:600 14px/1.22 system-ui;width:100%;min-height:45px;display:grid;place-items:center}
+.g2 #guests em:after{content:'';position:absolute;top:99%;left:43%;border:9px solid transparent;border-top-color:#fff9ec}
+.g2 #guests img{width:86%;margin:1px auto -8px;border-radius:50% 50% 6px 6px;border:3px solid #ffe5c1;box-shadow:0 4px 12px #33190960}
+.g2 #guests span{position:relative;min-height:0;padding:3px;background:#ffdfa6;width:99%;border-radius:6px;color:#4c261b}
+.g2 #guests strong,.g2 #guests meter{width:100%}
+.g2 #guests button.active img,.g2 #guests button:focus-visible img{border-color:#68ffcf;box-shadow:0 0 0 3px #177963}
+.g2 #guests button.active span,.g2 #guests button.ready em{background:#a6f3cd}
+.g2 #guests button:is([data-mood=late],[data-mood=upset],.burnt) em{background:#ffac97;animation:shake .28s}
+@keyframes shake{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+#notes{position:absolute;inset:0 0 auto;pointer-events:none;z-index:5;display:grid;justify-items:center;gap:3px}
+#notes>div{display:flex;align-items:center;gap:10px;background:#fff3cd;color:#49231a;border:2px solid #905644;padding:6px 15px;border-radius:40px;box-shadow:0 3px 12px #39181588;font-size:13px;animation:exit 2.5s both}
+#notes img{width:44px;border-radius:50%}
+@keyframes exit{0%,100%{opacity:0;transform:translateY(14px)}10%,85%{opacity:1;transform:none}}
+.g2 #order{background:linear-gradient(110deg,#25483e,#18302d);padding:6px 12px;border:3px solid #ca9061;border-radius:14px;box-shadow:0 4px #47231b}
+.g2 #ingredients button{background:#ffedcf;color:#54291b;border:2px solid #dca573;box-shadow:0 4px #4e251b;padding:7px 0}
+.g2 #ingredients button:disabled{opacity:.77}
+.g2 #ingredients i{display:inline-block;vertical-align:middle;border-radius:4px 4px 9px 9px;width:23px;height:25px;border:2px solid #966448;border-top:5px solid #744632;margin:0 7px 0 0;box-shadow:inset 4px 0 #ffffff65,inset -3px -4px #54241329}
+.g2 #ingredients button:nth-child(3) i{transform:rotate(15deg);border:2px solid #61a5bf;border-radius:5px}
+.g2 #ingredients button:nth-child(2) i{border-top-color:#76a6bb;height:28px}
+.g2 #begin,.g2 #serve{background:#9cf0c7;color:#183630}
+.g2 #menu{padding:8px 15px;background:#203932;border:5px solid #b17b4f;border-radius:6px;font-family:Georgia}
+.g2 #clock,.g2 #goal{color:#fff5da}
+.g2 .row:empty{display:none}
+@media(max-width:730px){body.g2{padding:6px}.g2 section.panel{padding:6px;gap:7px}.g2 #guests em{font-size:12px}.g2 #guests img{max-width:106px}.g2 #ingredients i{width:15px;height:20px;margin-right:3px}.g2 #ingredients button{font-size:12px;min-height:42px}.g2 #order{font-size:12px;padding:3px}.g2 #recipe h2{font-size:18px;margin:3px 0}.g2 .row{gap:4px;font-size:12px}.g2 .row button{font-size:12px;padding:9px 6px}}
+</style><body class=g2><main><header><b><a href="../collection/">‹ OkiVerse</a>　 /　 Arcade 03</b><button id=help>How to play</button></header><h1>BL Café</h1><div id=root></div><nav><a  href="../claw-machine/">BL Claw Machine</a><a  href="../connect-the-couples/">Connect the Couples</a><a aria-current="page" href="../bl-cafe/">BL Café</a></nav><footer id=save>Progress saves in this browser.</footer></main><dialog id=modal><button id=close>Close ×</button><div id=content></div></dialog>
 <script src="../arcade/portraits0.js"></script><script src="../arcade/portraits1.js"></script><script src="../arcade/portraits2.js"></script><script src="../arcade/portraits3.js"></script><script src="../arcade/portraits4.js"></script><script src="../arcade/portraits5.js"></script><script>
 const people=window.okiFaces,$=id=>document.getElementById(id),face=i=>'<img draggable="false" alt="'+people[i][0]+'" src="data:image/webp;base64,'+people[i][2]+'">',nameOf=i=>people[i][0],series=i=>people[i][1],rand=n=>Math.floor(Math.random()*n),mix=a=>{for(let j=a.length-1;j>0;j--){let k=rand(j+1);[a[j],a[k]]=[a[k],a[j]]}return a},range=n=>Array.from({length:n},(_,i)=>i),key='okiArcade2-v1'
 let data={}
@@ -36,13 +68,13 @@ const items=['Espresso','Milk','Ice','Water','Matcha','Cocoa'],paint=['#884528',
 const drinks=[['Latte','01'],['Americano','03'],['Matcha latte','41'],['Hot chocolate','51'],['Iced mocha','0512'],['Iced matcha','412'],['Iced Americano','032'],['Dirty matcha','401']]
 data.best??=0;data.cash??=0;data.served??=0;data.up??=[0,0,0]
 let guests=[],selected=0,cup='',running=false,practice=false,paused=false,time=60,tips=0,served=0,lost=0,streak=0,stamp=0
-$('root').innerHTML=`<p>Prep a cup, start brewing, then switch orders. Serve in the gold window before it burns.</p>
+$('root').innerHTML=`<p>Choose a guest, mix their drink and brew. Serve in gold before it burns.</p>
 <div class=layout><section class="panel stack"><div class=row><small id=clock>Counter open</small><b id=score class=stat></b><button id=pause hidden>Pause</button></div>
-<div class=row id=goal></div><div id=shop><div id=guests></div></div>
+<div class=row id=goal></div><select id=difficulty aria-label="Shift difficulty"><option>Day shift · 8 drinks</option><option>Rush hour · 12 drinks</option><option>Nightmare · 16 drinks</option></select><div class=row><button id=begin class=go>Start shift · 60s</button><button id=relax>Practice</button></div><div id=shop><div id=notes aria-live=polite></div><div id=guests></div></div>
 <div id=order><div id=cup></div><div id=recipe></div></div>
 <div id=heat><i></i></div><div id=ingredients></div><div class=row><button id=back>Undo</button><button id=empty>Empty cup</button><button id=serve class=go>Brew</button></div>
 <div id=feedback role=status class=note></div>
-<select id=difficulty aria-label="Shift difficulty"><option>Day shift · 8 drinks</option><option>Rush hour · 12 drinks</option><option>Nightmare · 16 drinks</option></select><div class=row><button id=begin class=go>Start shift · 60s</button><button id=relax>Practice</button></div></section>
+</section>
 <section class="panel stack"><small>House ledger</small><h2 id=balance></h2><div id=records></div><div id=upgrades class=stack></div><small>Recipe book</small><div id=menu></div></section></div>`
 const desc=s=>[...s].map(i=>items[i]).join(' → ')
 $('menu').innerHTML=drinks.map(([d,s])=>'<div><b>'+d+'</b><br>'+desc(s)+'</div>').join('')
@@ -58,11 +90,24 @@ function customer(id){
  let a=id??rand(48);while(guests.some(g=>g.id===a))a=rand(48)
  const max=(practice?50:[27,20,15][mode])+data.up[0]*6-Math.min(5,Math.floor(served/2))
  const d=rand(8),extra=!practice&&Math.random()<[.12,.36,.56][mode]?['1','0','5'][rand(3)]:''
- return {id:a,d,left:max,max,extra,recipe:drinks[d][1]+extra,cup:'',elapsed:-1,brew:2.6+drinks[d][1].length*.45,window:practice?Infinity:[5,3.3,2.3][mode]}
+ return {voice:rand(5),id:a,d,left:max,max,extra,recipe:drinks[d][1]+extra,cup:'',elapsed:-1,brew:2.6+drinks[d][1].length*.45,window:practice?Infinity:[5,3.3,2.3][mode]}
 }
 function state(g){return g.elapsed<0?'prep':g.elapsed<g.brew?'brew':g.elapsed<=g.brew+g.window?'ready':'burnt'}
+function orderLine(g){
+ const d=drinks[g.d][0]
+ return [d+', please.', 'Can I get '+(/^[AI]/i.test(d)?'an ':'a ')+d.toLowerCase()+'?',d+' for me.', 'One '+d.toLowerCase()+', please.',d+' to go.'][g.voice]+(g.extra?' Extra '+items[g.extra].toLowerCase()+'.':'')
+}
+function goodbye(g,line,tips){
+ const n=document.createElement('div')
+ n.innerHTML=face(g.id)+'<div><b>'+nameOf(g.id)+(tips<0?' · Walkout':tips?' · +'+tips+' tips':'')+'</b><br>'+line+'</div>'
+ if(tips<0)n.style.background='#ffb69e'
+ $('notes').append(n)
+ setTimeout(()=>n.remove(),2450)
+ feedback(nameOf(g.id)+' · '+line+(tips>0?' +'+tips:''))
+}
+
 function table(){
- $('guests').innerHTML=guests.map(({id,d,extra},i)=>'<button onclick="pick('+i+')">'+drinks[d][0]+(extra?' ✦':'')+face(id)+'<span>'+nameOf(id)+'</span><strong></strong><meter min=0 max=1 value=1></meter></button>').join('')
+ $('guests').innerHTML=guests.map(({id,d,extra},i)=>'<button onclick="pick('+i+')"><em></em>'+face(id)+'<span>'+nameOf(id)+'</span><strong></strong><meter min=0 max=1 value=1></meter></button>').join('')
  draw()
 }
 function pick(i){if(!paused){selected=i;draw()}}
@@ -79,6 +124,9 @@ function tickUI(){
  guests.forEach((g,i)=>{
  const b=$('guests').children[i],s=state(g)
  b.className=(selected===i?'active ':'')+s
+ const text=g.line||(!practice&&g.left<5?'I have to go soon!':s==='burnt'?'Is that smoke?':s==='ready'?'Is mine ready?':orderLine(g))
+ if(b.firstChild.textContent!==text)b.firstChild.textContent=text
+ b.dataset.mood=g.line?'upset':!practice&&g.left<5?'late':s
  b.querySelector('meter').value=g.left/g.max
  b.querySelector('strong').textContent=s==='prep'?(g.cup.length?'Mixing':'New order'):s==='brew'?'Brew '+(g.brew-g.elapsed).toFixed(1):s==='ready'?practice?'Serve!':'Serve '+(g.brew+g.window-g.elapsed).toFixed(1):'Burnt!'
  })
@@ -92,9 +140,9 @@ function tickUI(){
 function feedback(t){$('feedback').textContent=t}
 function start(easy){
  if(running)return
- practice=easy;running=true;paused=false;mode=easy?0:$('difficulty').selectedIndex;goal=[8,12,16][mode];time=60+10*data.up[2];hearts=3;served=lost=streak=tips=selected=burns=combo=0;guests=[]
+ $('notes').replaceChildren();practice=easy;running=true;paused=false;mode=easy?0:$('difficulty').selectedIndex;goal=[8,12,16][mode];time=60+10*data.up[2];hearts=3;served=lost=streak=tips=selected=burns=combo=0;guests=[]
  for(let i=0;i<3;i++)guests.push(customer())
- $('begin').hidden=$('difficulty').hidden=true;$('relax').textContent='End shift';$('pause').hidden=practice
+ $('begin').hidden=$('difficulty').hidden=true;$('relax').textContent='End shift';$('pause').before($('relax'));$('pause').hidden=practice
  stamp=performance.now();ledger();table();feedback(easy?'Brew, switch cups, then serve. No time limit.':'Three walkouts end your shift. Watch the patience bars!')
 }
 function add(i){
@@ -107,15 +155,16 @@ function serve(){
  let g=guests[selected],s=state(g)
  if(s==='burnt'){g.elapsed=-1;g.cup='';draw();feedback('Fresh cup. Make it quick!');return}
  if(s==='prep'){
- if(g.cup!==g.recipe){streak=0;feedback('Wrong mix. Check the order and add extras last.');return}
- g.elapsed=0;draw();feedback('Brewing! Switch to another customer while you wait.');return
+ if(g.cup!==g.recipe){streak=0;g.wrong=true;g.speak=2.3;g.line=['That’s not my order.','Can you check that?','Hang on. I asked for '+drinks[g.d][0]+'.','No, please redo it.','Wait, what’s in that?'][g.voice];if(!practice)g.left=Math.max(0,g.left-2);tickUI();feedback('Wrong mix. Check the order and add extras last.');return}
+ g.line='';g.elapsed=0;draw();feedback('Brewing! Switch to another customer while you wait.');return
  }
  if(s!=='ready')return
- let perfect=g.elapsed-g.brew<1.2
+ let perfect=g.elapsed-g.brew<1.2&&!g.wrong&&g.left>g.max*.45
  let reward=practice?0:5+mode*3+(perfect?4:0)+(g.extra?3:0)+Math.min(streak,5)+2*data.up[1]
  tips+=reward;served++;streak++;combo=Math.max(combo,streak)
  if(!practice){data.cash+=reward;data.served++;save();ledger()}
- feedback(nameOf(g.id)+' · '+(perfect?'“Perfect timing!”':'“Just how I like it.”')+(practice?'':' +'+reward))
+ let reply=g.wrong?'That’s better. Thanks.':g.left<5?'Finally! I’m late.':perfect?['That was fast!','You’re a lifesaver.','Cute AND quick? ♥','My usual from now on!','You free after work? ♥','You made my day!','I blinked and it’s here!'][rand(7)]:['Thanks!','Just right.','See you tomorrow.','Smells amazing.','Thank you!'][g.voice]
+ goodbye(g,reply,reward)
  guests[selected]=customer()
  selected=guests.map((v,i)=>i).sort((a,b)=>priority(guests[a])-priority(guests[b]))[0];table()
 }
@@ -123,7 +172,7 @@ function priority(g){return state(g)==='ready'?g.brew+g.window-g.elapsed-100:g.e
 function finish(why){
  if(!running)return
  let easy=practice,success=served>=goal&&hearts>0&&why==='Time up'
- running=false;paused=false;$('begin').hidden=$('difficulty').hidden=false;$('relax').textContent='Practice';$('pause').hidden=true;$('pause').textContent='Pause'
+ running=false;paused=false;$('begin').hidden=$('difficulty').hidden=false;$('relax').textContent='Practice';$('begin').after($('relax'));$('pause').hidden=true;$('pause').textContent='Pause'
  if(!easy){data.best=Math.max(data.best,tips);data.shiftBests[mode]=Math.max(data.shiftBests[mode],tips)}
  save();ledger();feedback('Shift finished. Ready for another?')
  show('<h2>'+(easy?'Practice complete':success?'Shift cleared!':why)+'</h2><p>'+(easy?served+' drinks':served+' / '+goal+' drinks · '+tips+' tips')+'<br>'+lost+' walkouts · '+burns+' burnt drinks<br>Best streak · '+combo+'</p><button class=go onclick="document.getElementById(&quot;modal&quot;).close();start(false)">New shift</button>')
@@ -136,12 +185,13 @@ setInterval(()=>{
  if(!practice){time-=dt;if(time<=0){finish('Time up');return}}
  for(let i=0;i<3;i++){
  let g=guests[i]
+ if(g.line&&(g.speak-=dt)<=0)g.line=''
  if(g.elapsed>=0){
  let prev=state(g);g.elapsed+=dt
- if(prev==='ready'&&state(g)==='burnt'){burns++;streak=0;feedback(nameOf(g.id)+'’s drink burnt. Select it and tap Remake.')}
+ if(prev==='ready'&&state(g)==='burnt'){g.wrong=true;burns++;streak=0;feedback(nameOf(g.id)+'’s drink burnt. Select it and tap Remake.')}
  }
  if(!practice)g.left-=dt
- if(g.left<=0){lost++;hearts--;streak=0;feedback(nameOf(g.id)+' walked out!');guests[i]=customer();table();if(!hearts){finish('Three walkouts');return}}
+ if(g.left<=0){lost++;hearts--;streak=0;goodbye(g,['Forget it.','I can’t wait anymore.','I’m out of here!','I’ll go elsewhere.','Too slow!'][g.voice],-1);guests[i]=customer();table();if(!hearts){finish('Three walkouts');return}}
  }
  tickUI()
 },90)
@@ -152,7 +202,7 @@ $('ingredients').innerHTML=items.map((s,i)=>'<button onclick="add('+i+')"><i sty
 $('back').onclick=()=>{let g=guests[selected];g.cup=g.cup.slice(0,-1);draw()}
 $('empty').onclick=()=>{guests[selected].cup='';draw()}
 $('serve').onclick=serve
-$('help').onclick=()=>show('<h2>Three cups at once</h2><p>Select a customer. Follow the recipe in order, adding any ✦ extra last. Press Brew, then switch customers while the machine works. Each customer keeps their own cup.</p><p>When a ticket turns green, select it and serve before its countdown ends. Serve within 1.2 seconds for bonus tips. Burnt drinks must be remade. Three empty patience bars end your shift.</p><p>Reach your goal and last the full shift. Rush hour and Nightmare hide step-by-step recipes. Opening this guide pauses service. Practice has no burn limit, tips or walkouts.</p>')
+$('help').onclick=()=>show('<h2>Three cups at once</h2><p>Select a customer. Follow the recipe in order, adding any ✦ extra last. Wrong mixes cost two seconds of patience. Press Brew, then switch customers while the machine works. Each customer keeps their own cup.</p><p>When a ticket turns green, select it and serve before its countdown ends. Serve a correct first attempt within 1.2 seconds of brewing finishing while the guest still has over 45% patience for bonus tips. Burnt drinks must be remade. Three empty patience bars end your shift.</p><p>Reach your goal and last the full shift. Rush hour and Nightmare hide step-by-step recipes. Opening this guide pauses service. Practice has no burn limit, tips or walkouts.</p>')
 guests=[customer(0),customer(2),customer(6)];guests.forEach((g,i)=>{g.d=i;g.extra='';g.recipe=drinks[i][1]});ledger();table();feedback('Select a shift or practise without time limits.')
 
 </script>

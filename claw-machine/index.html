@@ -26,7 +26,7 @@ $('close').onclick=()=>$('modal').close()
 <script>
 data.bag??={};data.coins??=10
 const bag=data.bag,tiers=['Common','Rare','Epic','Legendary'],colors=['#fff3e0','#75eaff','#d29aff','#ffcc55'],tier=i=>i%8<4?0:i%8<6?1:i%8===6?2:3
-$('root').innerHTML=`<p>Aim at a moving loop. Tap Drop, then Grip when the marker hits mint.</p>
+$('root').innerHTML=`<p>Aim at a moving loop. Tap Drop, then tap Grip now! The claw carries your prize automatically.</p>
 <div class=layout><section class=panel><div class=row style="margin-bottom:12px"><select id=machine aria-label="Choose machine"><option>All charms</option><option>After dark</option><option>Heartbeats</option><option>Omegaverse</option></select><b class=stat id=coins></b></div>
 <div class=row id=run></div><div id=case><div id=aim></div><div id=bin>PRIZE</div><div id=prizes></div><div id=wire></div>
 <svg id=arm viewBox="0 0 90 72"><g fill=none stroke="#dfedf7" stroke-linecap=round stroke-width=7><path id=left d="M34 20 L9 46 L17 67"/><path id=right d="M56 20 L81 46 L73 67"/></g><rect x=22 y=2 width=46 height=27 rx=11 fill="#ef77a5" stroke="#ffdfeb" stroke-width=4 /><circle cx=45 cy=16 r=6 fill="#ffed87"/></svg></div>
@@ -47,12 +47,15 @@ function animate(t){
  let dt=Math.min(50,t-previous);previous=t
  if(!$('modal').open&&!document.hidden){
  if(!busy&&!gripping){
- phase+=dt*[.0027,.0044,.0012][mode]*(1+turn*.055)
+ phase+=dt*[.00165,.0035,.00085][mode]*(1+turn*.055)
  for(let p of pile){p.x=p.home+Math.sin(phase+(p.y>70?Math.PI:0))*7;updatePrize(p)}
  }else if(gripping){
  startGrip+=dt
  let k=startGrip/velocity
  $('needle').style.left=(100-Math.abs(100-100*k))+'%'
+ let inside=Math.abs(100-Math.abs(100-100*k)-center)<=span
+ $('drop').textContent=inside?'Grip now!':'Grip'
+ $('drop').style.background=inside?'#83ffcf':''
  if(k>=2)resolveGrip(0)
  }
  }
@@ -89,24 +92,24 @@ function drop(){
  if(gripping){resolveGrip(100-Math.abs(100-100*startGrip/velocity));return}
  if(!data.coins)return
  clearInterval(timer);data.coins--;busy=true;stats()
- hit=pile.filter(p=>Math.abs(p.x-x)<6.4).sort((a,b)=>a.y-b.y)[0]
+ hit=pile.filter(p=>Math.abs(p.x-x)<(mode===1?6.4:7.8)).sort((a,b)=>a.y-b.y)[0]
  off=hit?Math.abs(hit.x-x):10
  let depth=hit?hit.y-8:84
  $('callout').textContent='Dropping…'
  tween(360,k=>arm(x,30+(depth-30)*k)).then(()=>{
  if(!hit){resolveGrip(0);return}
- center=29+rand(43);span=[15,10,24][mode]-tier(hit.id)*1.3-off*.45
- velocity=[1080,810,1500][mode]-turn*24
+ center=36+rand(29);span=[24,15,32][mode]-tier(hit.id)-off*.25
+ velocity=[1650,1150,2000][mode]-turn*12
  startGrip=0;gripping=true;busy=false
  $('zone').style.left=center-span+'%';$('zone').style.width=span*2+'%'
  $('needle').style.left='0%';$('drop').textContent='Grip!';$('drop').disabled=false
- $('callout').textContent='Grip inside mint · '+nameOf(hit.id)
+ $('callout').textContent='Tap on green · '+nameOf(hit.id)
  })
 }
 async function resolveGrip(mark){
  let p=hit,depth=p?p.y-8:84,slip=!p||Math.abs(mark-center)>span
- busy=true;gripping=false;stats()
- $('callout').textContent=!p?'No loop in reach':slip?'Slip!':'Caught!'
+ busy=true;gripping=false;$('drop').style.background='';stats()
+ $('callout').textContent=!p?'No loop in reach':slip?(mark<center?'Outside the zone · Aim closer to the middle':'Past the zone · Wait for the return'):'Caught!'
 
  await tween(335,k=>{let y=depth+(30-depth)*k;arm(x,y,true);if(p){p.y=y+8;updatePrize(p)}})
  let msg='Missed! Try lining up the dotted guide with a loop.'
@@ -144,7 +147,7 @@ document.onkeydown=e=>{if($('modal').open)return;if(["ArrowLeft","ArrowRight"].i
 $('drop').onclick=drop;$('refill').onclick=()=>{data.coins--;stock();stats()};$('free').onclick=()=>{data.coins=5;stats()}
 $('trade').onclick=()=>{for(let i in bag){data.coins+=bag[i]-1;bag[i]=1}stats()}
 $('open').onclick=()=>show('<h2>Charm album</h2><p>'+range(24).filter(j=>bag[j*2]&&bag[j*2+1]).length+' of 24 couples collected</p><div id=album>'+people.map(([n,t],i)=>'<div class="'+(bag[i]?'':'locked')+'">'+face(i)+'<b>'+n+'</b><br>'+t+'<br><span style="color:'+colors[tier(i)]+'">'+tiers[tier(i)]+' × '+(bag[i]||0)+'</span></div>').join('')+'</div>')
-$('help').onclick=()=>show('<h2>Charm rush</h2><p>Set the claw with the arrows or tap the glass. Prizes slide until you press Drop. The first loop under the guide gets hooked. Aim through a gap to reach the bottom row.</p><p>Press Grip while the white marker is inside mint. You have two passes. Rarer charms have a narrower window. Practice slows everything down.</p><p>Each run lasts eight drops. Score 100–250 per charm, double for a star, plus 50 per consecutive catch and 100 for a bullseye. Score 1,500 for gold. Bonuses and duplicates earn tokens for future runs. Refreshing costs one token. Switch machines between runs.</p>')
+$('help').onclick=()=>show('<h2>Charm rush</h2><p>Set the claw with the arrows or tap the glass. Prizes slide until you press Drop. The first loop under the guide gets hooked. Aim through a gap to reach the bottom row.</p><p>Press Grip while the white marker is inside mint. You have two passes. The claw carries catches to the chute automatically. Rarer charms have a narrower window. Practice slows everything down.</p><p>Each run lasts eight drops. Score 100–250 per charm, double for a star, plus 50 per consecutive catch and 100 for a bullseye. Score 1,500 for gold. Bonuses and duplicates earn tokens for future runs. Refreshing costs one token. Switch machines between runs.</p>')
 $('machine').onchange=stock;stock();arm(x);stats()
 </script>
 
