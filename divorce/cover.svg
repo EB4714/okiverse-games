@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480">
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#162b45"/><stop offset="1" stop-color="#35405c"/></linearGradient></defs>
+<rect width="900" height="480" fill="url(#a)"/><rect x="22" y="22" width="856" height="436" rx="8" stroke="#e2ae79" stroke-width="3" fill="none"/>
+<g fill="#ffedcf" font-family="Georgia,serif"><text x="64" y="95" font-family="sans-serif" font-size="25" letter-spacing="9" fill="#ffbe85">OKIVERSE</text><text x="61" y="220" font-size="97">Till Divorce</text><text x="60" y="340" font-style="italic" font-size="108">Do Us Part</text></g>
+<g transform="translate(715 236) rotate(9)" stroke="#f9c389" stroke-width="8" fill="none"><path d="M0-127V130M-70 140H70M-103-65L103-105M-86-68L-133 36H-39ZM86-102L39 1H133Z"/><circle cy="-125" r="13" fill="#f9c389"/><path fill="#f9c389" d="M-133 36q47 72 94 0ZM39 1q47 72 94 0Z"/></g><path stroke="#ce9c75" d="M65 401H814"/></svg>
