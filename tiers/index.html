@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OkiVerse Tier List Maker</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#171619;color:#fff5ea;font:14px system-ui;max-width:1380px;padding:18px;--w:76px;--h:96px;--gold:#ffcf89;--panel:#29262c}header,nav,.bar,.pool,.drop,.options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ffffff30;padding-bottom:12px}a,small{color:var(--gold);letter-spacing:1px;text-decoration:none}h1,h2{font:normal clamp(28px,4vw,46px) Georgia;margin:15px 0}h2{font-size:24px}button,input,select,.file{font:inherit;background:var(--panel);color:inherit;border:1px solid #ffffff38;padding:9px 12px;border-radius:9px;max-width:100%}button,select,.file{cursor:pointer}button:hover,.file:hover{border-color:var(--gold)}button:disabled{opacity:.4}.cta{background:var(--gold);color:#231723;font-weight:700}nav{margin:12px 0}.spacer{flex:1}.row{display:grid;grid-template-columns:115px 1fr 42px;min-height:76px;border-bottom:2px solid #100f12}.label{border:0;border-radius:0;overflow-wrap:anywhere;font-weight:750;padding:5px}.drop,.pool{gap:4px;align-items:start;padding:5px}.drop{background:#18161bce}.drop:empty:before{content:'Drop here';color:#ffffff55;margin:auto;font-size:12px}.over{outline:2px dashed var(--gold);outline-offset:-3px}.ops{display:grid;background:#211e23}.ops button{border:none;padding:2px;background:none}.tile{padding:0;border-radius:5px;overflow:hidden;width:var(--w);font-size:11px;line-height:1.2;overflow-wrap:anywhere;background:#17161a;cursor:grab}.tile span{display:flex;height:var(--h)}.tile img{width:100%;min-width:0;object-fit:cover;pointer-events:none}.tile b{display:block;padding:4px 1px;font-weight:500}.tile:hover{outline:2px solid var(--gold)}#sheet{background:center/cover;border-radius:10px;overflow:hidden}#meta{padding:8px 12px;background:#100e13b5}#meta h2{margin:3px 0}#library{margin-top:18px;border-top:1px solid #ffffff35}.pool{min-height:80px;max-height:60vh;overflow:auto}dialog{color:inherit;background:#201e25;border:1px solid #897061;border-radius:16px;width:min(94vw,540px);text-align:center}dialog::backdrop{background:#070509c9}dialog .options{justify-content:center;margin:12px 0}dialog .tile{--w:160px;--h:190px;font-size:15px}dialog input:not([type=color],[type=checkbox]){width:95%;margin:5px}input[type=color]{padding:2px;width:44px;height:38px}.file input{display:none}#notice{color:var(--gold)}p{line-height:1.45}#pool .tile{width:calc(var(--w) + 9px)}#pool{scrollbar-color:#987888 #19171b}footer{padding:14px;text-align:center}#mast{display:flex;align-items:center;justify-content:space-between;gap:10px}#mast img{width:52px;height:68px;object-fit:cover;border:2px solid #ffdfb2;border-radius:5px;transform:rotate(-9deg);margin-left:-7px}#mast img:nth-child(2){transform:translateY(-4px)}#mast img:last-child{transform:rotate(9deg)}
+@media(max-width:680px){body{padding:7px;font-size:12px}.row{grid-template-columns:70px 1fr 31px;min-height:59px}button,input,select,.file{padding:8px}#mast img{width:32px;height:43px}#mast div{flex:none}nav,.bar{gap:4px}.tile{font-size:10px}#pool{max-height:none}.ops button{min-height:24px}#mast h1{font-size:24px}}
+#library.pinned{position:sticky;bottom:0;background:#171619;z-index:5;box-shadow:0 -6px 15px #0007;padding:4px}#library.pinned .pool{max-height:26vh}#library.pinned nav{margin:2px}#library.pinned p{display:none}body:has(.pinned){padding-bottom:36vh}#sheet:has(.row){background-position:center}#sheet .row{scroll-margin-bottom:42vh}.drop:empty:before{content:'Drop here or tap a card below'}#library h2{margin:0}#pool img{pointer-events:none}</style>
+<header><a href="../collection/">‹ OKIVERSE　 /　 THE COLLECTION</a><small id=status>Loading library…</small><button onclick="slots()">My rankings</button></header>
+<div id=mast><h1>OkiVerse Tier List Maker</h1><div id=fan></div></div>
+<nav><select id=templates aria-label="Template"></select><button onclick="apply()">Apply template</button><button onclick="settings()">Customise</button><button onclick="stats()">Stats</button><div class=spacer></div><button onclick="quick()">Quick Rank</button><button onclick="blind()">Blind Ranking</button><button class=cta onclick="exportsMenu()">Export ↓</button></nav>
+<div id=sheet><div id=meta></div><div id=board></div></div>
+<nav><button onclick="edit(-1)">＋ Add tier</button><button id=undo onclick="travel(undoStack,redoStack)">↶ Undo</button><button id=redo onclick="travel(redoStack,undoStack)">↷ Redo</button><button onclick="resetRanks()">Reset</button><span class=spacer></span><a href="#library">Browse images ↓</a></nav>
+<div id=library><nav><h2>Unranked</h2><span id=count></span><div class=spacer></div><select id=cat aria-label=Category></select><input type=search id=q placeholder="Name, title, creator…" aria-label=Search><button onclick="pin()" id=pin>Pin library</button><button onclick="shuffle()">Shuffle</button><label class=file>＋ Upload images<input id=uploads type=file multiple accept="image/*"></label></nav>
+<p id=notice>Drag pictures into rows or tap one to place it and see alternate artwork. Select a tier label to edit it. Flag groups are OkiVerse picks. Genre lists are curated selections.</p>
+<div class=pool id=pool></div></div><footer>OkiVerse · Okiana’s Oddities</footer><dialog id=m></dialog>
+<script>const pics=[]</script><script src="../tile-match/data.js"></script><script src="people.js"></script>
+<script src=../tile-match/art0.js></script>
+<script src=../tile-match/art1.js></script>
+<script src=../tile-match/art2.js></script>
+<script src=../tile-match/art3.js></script>
+<script src=../tile-match/art4.js></script>
+<script src=../tile-match/art5.js></script>
+<script src=../tile-match/art6.js></script>
+<script src=../tile-match/art7.js></script>
+<script src=../arcade/portraits0.js></script>
+<script src=../arcade/portraits1.js></script>
+<script src=../arcade/portraits2.js></script>
+<script src=../arcade/portraits3.js></script>
+<script src=../arcade/portraits4.js></script>
+<script src=../arcade/portraits5.js></script>
+<script src=p0.js></script>
+<script src=p1.js></script>
+<script src=p2.js></script>
+<script src=p3.js></script>
+<script src=p4.js></script>
+<script src=p5.js></script>
+<script src=p6.js></script>
+<script src="app.js"></script></html>
