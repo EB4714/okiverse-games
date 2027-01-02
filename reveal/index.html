@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The Slowly Revealing Cover | OkiVerse</title>
+<style>
+*{box-sizing:border-box}body{--bg:#211447;--card:#392378;--hot:#ff3971;--ice:#4ae8e2;--gold:#ffe44d;margin:0;color:white;background:radial-gradient(#ffffff11 1.6px,transparent 2px) 0 0/13px 13px,linear-gradient(125deg,var(--bg) 55%,var(--card)) fixed;min-height:100vh;font:16px system-ui}
+body[data-t="1"]{--bg:#072f3a;--card:#105160;--hot:#e75040;--ice:#a4ffcf;--gold:#ffcb74}
+body[data-t="2"]{--bg:#451630;--card:#74244e;--hot:#bf3371;--ice:#ffc7eb;--gold:#fbf2ac}
+body[data-t="3"]{--bg:#0e1220;--card:#24304c;--hot:#504dbe;--ice:#a1cbff;--gold:#bdfa89}
+main{width:min(990px,94%);margin:auto;padding:22px 0}
+header,.row,nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{margin-bottom:20px}
+button,select{font:bold 15px system-ui;cursor:pointer;color:white;background:var(--bg);padding:11px 14px;border-radius:12px;border:2px solid #ffffff42;max-width:100%;min-width:0;overflow-wrap:anywhere}
+button:hover:not(:disabled),select:hover{border-color:var(--ice)}button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+.go,.active,.yes{background:var(--gold);color:#211447;border:2px solid #150d2d;box-shadow:0 4px #12092b}.go{width:100%;font-size:21px;font-weight:1000;margin:10px 0}.no{background:var(--hot)}a,small,label,strong{font:bold 12px system-ui;color:var(--ice);letter-spacing:1.4px;text-transform:uppercase;text-decoration:none}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+article,dialog{padding:20px;border-radius:20px;background:var(--card);border:3px solid #140d2d;box-shadow:0 6px #120a29, inset 0 0 0 2px #ffffff29;min-width:0}
+section>div{min-width:0}img{display:block;width:100%}#hero{border:4px solid #140d2d;border-radius:18px;transform:rotate(-1deg);margin-bottom:16px}
+h1,h2{margin:4px 0 12px;font-weight:1000;letter-spacing:-1px;line-height:1.05}h1{font-size:clamp(24px,4vw,42px);font-style:italic}p{line-height:1.45;margin:10px 0;font-size:15px}b{color:var(--gold)}
+.grid,#answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid button{padding:13px 2px}.grid span{font-size:13px;display:block;opacity:.84}
+select{display:block;width:100%;margin:5px 0 10px;letter-spacing:normal}label{display:block;margin-top:8px}nav button{flex:1}#meter{background:var(--bg);height:8px;border-radius:5px;margin-bottom:12px}#meter div{height:100%;background:var(--ice);border-radius:5px}
+#play{align-items:center}canvas{display:block;max-width:100%;max-height:62vh;margin:auto;border-radius:8px;touch-action:none}#frame{padding:12px;background:repeating-linear-gradient(135deg,var(--gold) 0 15px,var(--hot) 15px 30px)}#mat{background:var(--bg);padding:8px;border-radius:10px;display:grid;place-items:center;min-height:40vh}
+#answers button{text-align:left;min-height:56px;padding:10px}#answers button:disabled:not(.yes):not(.no){opacity:.56}#answers .yes,#answers .no{opacity:1}#hud{font-weight:900}output{color:var(--gold);font:bold 26px monospace;font-variant-numeric:tabular-nums}dialog{color:white;width:min(720px,94%);max-height:85vh}dialog::backdrop{background:#100621dd}#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;font-size:13px;overflow-wrap:anywhere}#shelf img{height:143px;object-fit:contain;background:var(--bg)}#shelf button{padding:5px;font-size:12px}#status{min-height:22px}#extras{margin-top:14px}#extras button{padding:8px;font-size:14px}#review{max-height:35vh;overflow:auto}
+@media(max-width:730px){section{display:block}article{padding:13px;margin-bottom:14px}main{padding:10px 0}header{margin-bottom:10px}button,select{font-size:14px;padding:10px}#hero{max-width:365px;margin:0 auto 12px}#frame{width:fit-content;margin:auto auto 12px;padding:7px}#mat{min-height:0;padding:3px}canvas{max-height:36dvh}#answers button{font-size:13px;min-height:44px;padding:7px}#answers{gap:6px}p{margin:7px 0;font-size:14px}#hud{font-size:13px;gap:5px}output{font-size:21px}h2{font-size:20px}#extras{margin-top:9px}}
+</style>
+<main id="app"></main><dialog id="modal"></dialog>
+<script src="data.js"></script>
+<script src='../tiers/people.js'></script>
+<script src='../tiers/p0.js'></script>
+<script src='../tiers/p1.js'></script>
+<script src='../tiers/p2.js'></script>
+<script src='../tiers/p3.js'></script>
+<script src='../tiers/p4.js'></script>
+<script src='../tiers/p5.js'></script>
+<script src='../tiers/p6.js'></script>
+<script src="game.js"></script></html>
