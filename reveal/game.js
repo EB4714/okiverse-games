@@ -3,7 +3,9 @@ const $=id=>document.getElementById(id),app=$('app'),box=$('modal'),esc=x=>Strin
 const collections=['Manhwa covers','Characters','Panels','Mixed'],styles=['Shuffle','Mosaic','Extreme zoom','Blur','Pixelation','Spotlight','Scratch card','Silhouette','Blinds','Peepholes','Paintbrush','Frosted glass','Spiral'],themes=['Tokyo arcade','Mint soda','Sakura pop','Midnight console'],modes=['Classic','Endless','Survival','Sudden death','Daily 10','Time attack','One glimpse','Speed reveal','Practice','Two players','Completionist'],desc=['Choose a set length. Build a streak for bonus points.','Play until you cash out.','Three wrong answers and you’re out.','One mistake ends the run.','Same ten mixed images for everyone today. One score per day, then play for practice.','60 seconds of guessing. The clock stops between images.','One peek per image. No extra reveals.','Reveals get faster each round.','Take your time. No points or records.','Pass the device after each turn. Highest score wins.','One round per image. Resume your run on this device.'],levels=['Beginner','Easy','Normal','Hard','Expert','Nightmare','Seek Help'],medals=['','Bronze','Silver','Gold','Diamond','Legendary']
 const sets=[covers.map((title,i)=>({title,i,k:0})),Object.keys(people).filter(i=>portraits[i]).map(i=>({title:people[i][1],name:people[i][0],i,k:1})),panels.map((title,i)=>({title,i,k:2}))]
 sets.push(sets.flat());const all=sets[3],key=o=>o.k+'-'+o.i,byId=Object.fromEntries(all.map(o=>[key(o),o])),packs={}
-async function src(o){
+async function src(o,preview=false){
+ if(!preview && o.k===2)return 'panels/'+o.i+'.webp'
+ if(!preview && o.k===0 && ![74,253,283].includes(o.i))return 'covers/'+o.i+'.webp'
  if(o.k===1)return 'data:image/webp;base64,'+portraits[o.i]
  let size=o.k?92:24,url=(o.k?'./':'../higher/')+'art'+Math.floor(o.i/size)+'.js'
  packs[url]??=import(url)
@@ -57,7 +59,7 @@ async function next(){
  if(!r.deck.length)r.deck=shuffle(sets[r.set].map(key))
  let o=byId[r.deck.at(-1)],img=new Image()
  app.innerHTML='<article>Loading artwork…</article>';scrollTo(0,0)
- try{img.src=await src(o);await img.decode()}catch{if(ticket===seq)app.innerHTML='<article>Couldn’t load the artwork. <button onclick="location.reload()">Reload</button> <button onclick="home()">Menu</button></article>';return}
+ try{try{img.src=await src(o);await img.decode()}catch{img.src=await src(o,true);await img.decode()}}catch{if(ticket===seq)app.innerHTML='<article>Couldn’t load the artwork. <button onclick="location.reload()">Reload</button> <button onclick="home()">Menu</button></article>';return}
  if(ticket!==seq)return
  let turn=r.m===9?r.n%2:0,style=r.style||1+Math.floor(random()*12)
  if([6,7].includes(r.m)&&style===6)style=1
@@ -72,8 +74,18 @@ async function next(){
  <div id="answers">${q.opts.map((t,i)=>`<button onclick="answer(${i})">${esc(t)}</button>`).join('')}</div>
  <div class="row" id="extras">${r.m===6?'':`<button onclick="more()">+10% reveal</button>`}<button id="letter" onclick="hint(0)">Initial −50</button><button id="cut" onclick="hint(1)">Cut one −100</button><button onclick="answer(-1)">Pass</button></div>
  <div id="after"></div></article></section>`
- let canvas=$('art'),scale=Math.min(2,780/img.width,950/img.height)
+ // Size the frame independently of the bitmap. Keep detail for high-DPI screens.
+ let canvas=$('art'),scale=Math.min(1,1200/img.width,1500/img.height)
+ canvas.style.setProperty('--ratio',img.width/img.height)
+ canvas.style.setProperty('--ideal',Math.min(img.width*1.15,520,570*img.width/img.height)+'px')
  canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale)
+ // Downsample once before animating the masks.
+ const surface=document.createElement('canvas')
+ surface.width=canvas.width;surface.height=canvas.height
+ const ctx=surface.getContext('2d')
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(img,0,0,surface.width,surface.height)
+ q.img=surface
  q.c=canvas.getContext('2d');q.temp=document.createElement('canvas')
  q.order.slice(0,Math.round(p*100)).forEach(i=>q.brush.add(i))
  function scratch(e){if(style!==6||q.done||!e.buttons&&e.type!=='pointerdown')return
