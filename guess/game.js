@@ -5,29 +5,68 @@ function save(game){stored=structuredClone(game);try{localStorage.setItem('ok56'
 function shuffle(a){for(let k=a.length-1;k>0;k--){let i=random(k+1);[a[i],a[k]]=[a[k],a[i]]}return a}
 const img=i=>'../snakes/'+cast[i][0]+'.webp',portrait=i=>'<img class=portrait src="'+img(i)+'" alt="">'
 function modal(title,html){pop.innerHTML='<nav><h2>'+title+'</h2><button onclick="pop.close()">Close</button></nav>'+html;pop.showModal()}
-function help(){modal('How to play','<p>Find the other player’s secret before they find yours. Solo has one mystery. Each turn, ask one yes-or-no question or commit to a guess. A wrong guess ends the match.</p><p>Tap a card to inspect it, flip it or guess. In manual mode, follow the answer history to flip your own cards. Assisted marks exclusions in coral. Automatic flips them for you.</p><p>Portrait clues use this specific picture. Fictional case clues are randomly assigned each round. Open the case sheet to see who matches a question. All players use the same records.</p><p>In pass & play, only hand over the device on the privacy screen. Secrets are assigned independently and can coincide.</p>')}
+function help(){modal('How to play','<p>Find the other player’s secret before they find yours. Solo has one mystery. Each turn, ask one yes-or-no question or commit to a guess. A wrong guess ends the match.</p><p>Tap a card to inspect it, flip it or guess. In manual mode, follow the answer history to flip your own cards. Assisted marks exclusions in coral. Automatic flips them for you.</p><p>Portrait clues use this specific picture. Fictional case clues are randomly assigned each round. Open the case sheet to see who matches a question. All players use the same records.</p><p>In pass & play, only hand over the device on the privacy screen. Pick any portrait before the deal. Both players may choose the same character. Tap your score portrait to inspect your secret.</p>')}
 function stats(){modal('Local record','<p>'+record.games+' solo and computer games · '+record.wins+' wins</p><p>Best solo round '+(record.best==null?'—':record.best+' questions')+'</p>')}
 function select(i,name,opts){return '<label>'+name+'<select id="s'+i+'">'+opts.map((x,j)=>'<option '+(cfg[i]==j?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+let draft=[],previewIds=[]
 function setup(){
- home.hidden=true
- app.innerHTML=`<section><div class=intro><small>BL Edition &nbsp; ✦ &nbsp; Character deduction</small><h1>Guess <em>Who?</em></h1><p>One secret identity. How many questions do you need?</p><div class=hero>${shuffle(roster.slice()).slice(0,8).map(c=>'<div class=card><img src="'+img(c.i)+'">'+c.name+'</div>').join('')}</div></div>
- <div class=paper><b>New investigation</b>${stored?'<button class=cta id=resume>Resume match</button>':''}
- ${select(0,'Play',['Solo detective','Vs computer','Pass & play'])}
- <div class=row>${select(1,'Cards',sizes)}${select(2,'Difficulty',['Beginner','Easy','Normal','Hard','Expert','Nightmare'])}</div>
+ home.hidden=true;draft=[];window.scrollTo(0,0)
+ previewIds=shuffle(roster.slice()).slice(0,5)
+ app.innerHTML=`<div class=lobby>
+ <div class=marquee><div class=burst></div><div class=logo><small>✦ &nbsp; BL EDITION &nbsp; ✦</small><h1>Guess <em>Who?</em></h1></div>
+ <div class=fan>${previewIds.map(({i},j)=>`<div style="--j:${j-2};--lift:${Math.abs(j-2)}"><img src="${img(i)}"></div>`).join('')}</div></div>
+ <div class=desk>
+ ${stored?'<button class=cta id=resume>Continue saved match →</button>':''}
+ <div class=modes>${modes.map((m,i)=>`<button onclick="mode(${i})"><span>${['◎','⚡','♟♟'][i]}</span>${m}</button>`).join('')}</div>
+ <p id=desc></p>
+ <div class=row>${select(1,'Board size',sizes.map(n=>n+' cards'))}${select(2,'Difficulty',['Beginner','Easy','Normal','Hard','Expert','Nightmare'])}</div>
  ${select(3,'Case files',['SFW','Mature · 18+','Absolutely unhinged · 18+'])}
+ <details><summary>Card details & elimination</summary>
  ${select(4,'Card information',['Adaptive','Portrait only','Name','Name and series','Full dossier'])}
- ${select(5,'Elimination',['Automatic','Assisted','Manual'])}
- <p class=compact>All spoilers allowed. Case scenarios are fictional. Difficulty sets the hint budget, adaptive card detail and computer strategy.</p><button class=cta id=start>Deal the cards →</button></div></section>`
+ ${select(5,'Elimination',['Automatic','Assisted','Manual'])}</details>
+ <button class=cta id=start></button><p class=compact>Includes spoilers. Case scenarios are fictional.</p></div></div>`
+ mode(cfg[0])
  if(stored)$('resume').onclick=()=>{g=structuredClone(stored);cfg=g.cfg.slice();init()}
- $('start').onclick=()=>{if(stored&&!confirm('Replace the saved match?'))return;cfg=cfg.map((_,i)=>$('s'+i).selectedIndex);deal()}
+ $('start').onclick=()=>{if(stored&&!confirm('Replace the saved match?'))return;cfg=cfg.map((v,i)=>i?$('s'+i).selectedIndex:v);deal()}
 }
-home.onclick=setup
+function mode(i){
+ cfg[0]=i
+ document.querySelectorAll('.modes button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i))
+ $('desc').textContent=['Solve one mystery in as few questions as possible.','Pick your secret character. Beat the computer to the other face.','Choose in private, then pass the device after each turn.'][i]
+ $('start').textContent=['Start solo →','Choose my character →','Player 1 · Choose a character →'][i]
+}
 function deal(){
- let ids=shuffle(roster.map(c=>c.i)).slice(0,sizes[cfg[1]])
- g={cfg:cfg.slice(),ids,records:cast.map(()=>[random(4),random(4)]),turn:0,players:[0,1].map(()=>({secret:pick(ids),left:ids.slice(),down:[],log:[],hints:[10,6,4,2,1,0][cfg[2]]})),cpu:''}
- init()
+ home.hidden=false;draft=[];save(null)
+ if(!cfg[0])return createMatch()
+ if(cfg[0]==2)return privacy(0)
+ choose()
 }
-function init(){home.hidden=false;q=bank(g.ids,cfg[3],g.records);save(g);if(cfg[0]==2)gate();else render()}
+function privacy(player){
+ pop.close();pop.innerHTML=''
+ app.innerHTML=`<div class="paper center"><b>Private selection</b><h2>Player ${player+1}</h2><p>Make sure the other player can’t see your screen.</p><button class=cta onclick="choose()">Ready to choose →</button></div>`
+ window.scrollTo(0,0)
+}
+function choose(){
+ window.scrollTo(0,0)
+ app.innerHTML=`<div class=pick><b>${cfg[0]==2?'Player '+(draft.length+1):'Vs computer'} · Secret selection</b><h2>Who will you be?</h2><p>Choose from all 128 characters. Your pick goes on the shared board.</p>
+ <div class="row sep"><input autocomplete=off id=find placeholder="Name or series" aria-label="Search roster"><button style="flex:0 0 auto" onclick="review(pick(roster).i)">Surprise me</button></div><div class=wall id=pool></div></div>`
+ $('find').oninput=()=>{$('pool').innerHTML=roster.filter(c=>(c.name+' '+c.series).toLowerCase().includes($('find').value.trim().toLowerCase())).map(c=>`<button class=card onclick="review(${c.i})"><img loading=lazy src="${img(c.i)}" alt="">${c.name}</button>`).join('')||'No matches'}
+ $('find').oninput()
+}
+function review(i){
+ modal(cast[i][1],portrait(i)+'<p>'+cast[i][2]+'</p><button class=cta id=lock>Lock in my character</button>')
+ $('lock').onclick=()=>{
+ pop.close();pop.innerHTML='';draft.push(i)
+ if(cfg[0]==2&&draft.length==1)return privacy(1)
+ createMatch()
+ }
+}
+function createMatch(){
+ let ids=shuffle([...new Set([...draft,...shuffle(roster.map(c=>c.i))])].slice(0,sizes[cfg[1]]))
+ g={cfg:cfg.slice(),ids,records:cast.map(()=>[random(4),random(4)]),turn:0,players:[0,1].map(k=>({secret:draft[k]??pick(ids),left:ids.slice(),down:[],log:[],hints:[10,6,4,2,1,0][cfg[2]]})),cpu:''}
+ draft=[];init()
+}
+function init(){window.scrollTo(0,0);home.hidden=false;q=bank(g.ids,cfg[3],g.records);save(g);if(cfg[0]==2)gate();else render()}
 function gate(){
  pop.close();app.innerHTML='<div class="paper center"><b>Private turn</b><h2>Pass to Player '+(g.turn+1)+'</h2><p>Only the next player should look.</p><button class=cta onclick="render()">I’m ready</button></div>';pop.innerHTML='';window.scrollTo(0,0)
 }
@@ -39,14 +78,16 @@ function inspect(i){
 }
 function flip(i){let p=me();p.down=p.down.includes(i)?p.down.filter(j=>j!=i):p.down.concat(i);pop.close();render()}
 function render(){
- let p=me(),local=cfg[0]==2
- app.innerHTML=`<section><div class=wall>${g.ids.map((i,k)=>`<button class="card ${p.down.includes(i)?'down':cfg[5]==1&&!p.left.includes(i)?'warn':''}" onclick="inspect(${i})"><strong>${k+1}</strong><img src="${img(i)}" alt="">${visibility()>1?cast[i][1]:''}</button>`).join('')}</div>
- <aside class=paper><nav><b>${local?'Player '+(g.turn+1):modes[cfg[0]]}</b><b>${g.ids.length-p.down.length} upright</b></nav>
- <h2>${p.left.length==1?'Make your guess':'Question '+(p.log.length+1)}</h2>
- ${g.cpu?'<p class=compact>'+g.cpu+'</p>':''}
- <button class=cta onclick="ask()" ${p.left.length==1?'disabled':''}>Ask a question →</button>
- <div class="row sep"><button onclick="sheet()">Case sheet</button>${cfg[0]?'<button onclick="modal(\'Your secret\',profile(me().secret))">My secret</button>':''}<button onclick="restore()">Restore all</button></div>
- <div id=log>${p.log.slice().reverse().map(x=>'<p><b>'+x.answer+'</b> '+x.text+'</p>').join('')||'Tap a portrait to inspect or guess.'}</div></aside></section>`
+ let p=me(),local=cfg[0]==2,side=local?'Player '+(g.turn+1):'You',rival=local?'Player '+(2-g.turn):'CPU'
+ app.innerHTML=`<div class="match side${g.turn}">
+ <div class=score><div>${cfg[0]?'<button class=badge onclick="modal(\'Your secret\',profile(me().secret))"><img src="'+img(p.secret)+'"></button>':''}<div><b>${side}</b><h2>${g.ids.length-p.down.length} upright</h2></div></div>
+ <strong>${cfg[0]?'VS':'✦'}</strong><div><div><b>${cfg[0]?rival:'Mystery'}</b><h2>${cfg[0]?(g.ids.length-other().down.length)+' upright':p.log.length+' asked'}</h2></div><span class=badge>?</span></div></div>
+ <section><div class=tray><div class=wall>${g.ids.map((i,k)=>`<button class="card ${p.down.includes(i)?'down':cfg[5]==1&&!p.left.includes(i)?'warn':''}" onclick="inspect(${i})"><strong>${k+1}</strong><img src="${img(i)}" alt=""><span>${visibility()>1?cast[i][1]:''}</span></button>`).join('')}</div></div>
+ <aside class=paper><b>${local?side+' · ':''}${p.left.length==1?'Make your guess':'Question '+(p.log.length+1)}</b>
+ <button class=cta onclick="ask()" ${p.left.length==1?'disabled':''}>${p.left.length==1?'Tap a card to guess':'Ask a question →'}</button>
+ <div class="row sep"><button onclick="sheet()">Case sheet</button><button onclick="restore()">Restore all</button></div>
+ <div id=log>${p.log.slice().reverse().map(x=>'<p><b>'+x.answer+'</b> '+x.text+'</p>').join('')||'Tap a portrait to inspect or guess.'}</div>
+ ${g.cpu?'<p class=compact>'+g.cpu+'</p>':''}</aside></section></div>`
 }
 function restore(){me().down=[];render()}
 function sheet(){
@@ -67,7 +108,7 @@ function ask(){
 function answer(p,question,target){
  let yes=question.yes.includes(target)
  p.left=p.left.filter(i=>question.yes.includes(i)==yes)
- if(!cfg[5])p.down=g.ids.filter(i=>!p.left.includes(i))
+ if(!cfg[5]||cfg[0]==1&&p==other())p.down=g.ids.filter(i=>!p.left.includes(i))
  let entry={text:question.text,answer:yes?'Yes':'No'}
  p.log.push(entry);return entry
 }
@@ -101,3 +142,4 @@ function finish(win,i,cpu){
  window.scrollTo(0,0)
 }
 setup()
+home.onclick=setup
