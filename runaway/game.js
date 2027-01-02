@@ -41,7 +41,8 @@ async function readPhoto(el){
 }
 function createRunner(){if(!upload||!$('alias').value.trim())return $('status').textContent='Add a name and portrait first.';db.hero={name:$('alias').value.trim(),src:upload,skill:+$('skill').value};delete images[-1];change(role,-1)}
 function guide(){modal('Street rules',`<p>Swipe, tap the bottom buttons or use arrow keys. Move left or right to dodge ×. Jump ↑ over low bars and duck ↓ under gates. In side view you only need jump and duck. Act just before contact.</p>
- <p>Tap ✦ or Space for your skill. P pauses. A line of gold leads to a safe lane. The cyan edge marks the track. Hearts show remaining hits. Select a partner from your runner’s series for +10% points in solo play.</p>
+ <p>Tap ✦ or Space for your skill. P pauses. A line of gold leads to a safe lane. Blue ⚡ cuts skill cooldown by 3s and adds 5m of lead. Pink ★ pays five coins. Break away at 49m in Escape. Hearts show remaining hits. Select a partner from your runner’s series for +10% points in solo play.</p>
+ <p>Swipe with the turn arrow when it appears. Jump to catch a cable or spring and steer for airborne coins. Follow the lit lane for a speed boost. Slide under swinging hazards.</p>
  <p>Campaign alternates distance, coins, clean dodges, skill use and boss runs. All 500 are open. Daily uses a fixed runner and pace. One Life disables shields and revives.</p>
  ${powers.map((p,i)=>'<p><b>'+p+'</b> · '+effects[i]+'</p>').join('')}`)}
 function locker(){
@@ -75,20 +76,55 @@ function power(i){
  g.buff[i]=[0,6,10,4,0,8,9,7,0,0,8,10,6,7,0][i]
  message(powers[i])
 }
+const routes=['zip','bend','bend','rush','bend','bend','spring','zip','rush','duck','zip','zip','rush','duck','rush','bend','zip','spring','bend','zip']
+function promptEvent(){return g.items.find(o=>o.event&&!o.done&&o.z<Math.min(23,(g.speed||12)*1.35))}
+function resolveEvent(o){
+ let clear=o.event==='bend'?o.ready:(o.event==='duck'?g.duck:o.event==='rush'?g.view===1?g.air:Math.abs(g.x-o.l)<.52:g.air)
+ if(!clear){hit(o);message(({bend:'Missed the turn',zip:'Jump to grab the cable',spring:'Jump off the spring',rush:'Missed the boost',duck:'Slide under!'})[o.event]);return}
+ g.dodges++;g.score+=150
+ if(o.event==='zip'||o.event==='spring'){
+ g.ride=o.event;g.flight=35;g.air=g.duck=0;g.lead=Math.min(50,g.lead+9)
+ }else if(o.event==='bend'){g.bank=o.dir;g.bankTime=.68}
+ else if(o.event==='rush'){g.buff[3]=2;g.lead=Math.min(50,g.lead+6)}
+}
+function eventRow(j,z,l){
+ let event=j%16===4?routes[g.world]:j%16===10?'bend':routes[(g.world+7)%20]
+ if(g.view===1&&event==='bend')event='spring'
+ let dir=rng()<.5?-1:1
+ g.items.push({event,z,l:g.view===1?0:l,dir})
+ let ride=['zip','spring'].includes(event)
+ if(ride)for(let i=1;i<=8;i++)g.items.push({z:z+4*i,l:g.view===1?0:l,k:'coin',gem:i%3,high:true})
+ g.next+=ride?61:30
+}
 function act(k){
  if(!playing||paused)return
  if(k===0&&g.cool<=0){g.cool=16;g.uses++;power(talent(g.runner))}
+ let turn=promptEvent()
+ if(turn?.event==='bend'&&Math.abs(k)===1){turn.ready=k===turn.dir;return}
+ if(turn&&((k===2&&['zip','spring'].includes(turn.event))||(k===-2&&turn.event==='duck'))){
+ turn.queued=k
+ if(turn.z>g.speed*.38)return
+ }
+ if(g.flight>0&&Math.abs(k)===2)return
  if(Math.abs(k)===1&&g.view!==1)g.l=Math.max(-1,Math.min(1,g.l+k))
  if(k===2&&g.air<.18){g.duck=0;g.air=.78}
  if(k===-2){g.air=0;g.duck=.72}
 }
 function spawn(){
  let j=g.row++,l=Math.floor(rng()*3)-1,z=g.next,side=g.view===1,m=g.m
- let add=(lane,k,delta=0,danger=false)=>g.items.push({l:side?0:lane,k,z:z+delta,danger,p:Math.floor(rng()*15)})
+ if((j%8===4)&&!(m===14&&db.hazard))return eventRow(j,z,l)
+ let add=(lane,k,delta=0,danger=false)=>g.items.push({l:side?0:lane,k,gem:delta===5.2&&j%3===1?1:delta>7&&j%3===2?2:0,z:z+delta,danger,p:Math.floor(rng()*15)})
  let boss=bossing()&&j%3===2,kind=rng()<.5?'jump':'slide'
  if(m===14&&db.hazard)kind=['','jump','slide',''][db.hazard]
  if(boss){l=(g.boss+j)%3-1;kind=(j+g.boss+g.phase)%2?'jump':'slide'}
  let full=side||boss||j%5===4
+ if(!boss&&!(m===14&&db.hazard)){
+ if(g.world===9&&j%3===1){full=true;kind=j%2?'slide':'jump'}
+ if(g.world===15)l=[-1,0,1,0][j%4]
+ if(g.world===4&&j%3===2){full=true;kind='jump'}
+ if([7,16,17].includes(g.world)&&j%3===1){full=true;kind='jump'}
+ if([8,14].includes(g.world)&&j%3===2){full=true;kind='slide'}
+ }
  let start=g.items.length
  if(kind){
  if(full){for(let x of side?[0]:[-1,0,1])add(x,kind,0,true)}
@@ -100,14 +136,14 @@ function spawn(){
  if(g.buff[10]||boss&&g.buff[5])g.items.length=start
  if(!full||!kind)add(l,m===3?'heart':m===4?'flag':'coin')
  for(let a=1;a<=3;a++)add(l,j%5===2&&a===2?'power':a===1&&m===3?'heart':a===1&&m===4?'flag':'coin',a*2.6)
- g.next+=Math.max(side||bossing()?21:15,20-g.diff*1.25-(m===1?g.world*.12:0)+(m===5?-3:0))+rng()*3
+ g.next+=Math.max(full||bossing()?22:17,20-g.diff*1.25-(m===1?g.world*.12:0)+(m===5?-3:0))+rng()*3
 }
 function hit(o){
  if(o.k==='jump'&&g.air>.055&&g.air<.73||o.k==='slide'&&g.duck>0){g.dodges++;g.score+=30;return}
  if(safe())return
  if(g.shield){g.shield=false;message('Shield saved you!')}
  else{
- g.hp--;g.lead-=15
+ g.hp--;if(!g.escaped)g.lead-=15
  if(g.hp===0&&g.revive){g.revive=false;g.hp=1;message('Contract renewed!')}
  else message(o.k==='jump'?'Jump over ↑':o.k==='slide'?'Slide under ↓':'Change lanes!')
  }
@@ -119,11 +155,16 @@ function step(dt){
  g.buff=g.buff.map(x=>Math.max(0,x-dt));g.x+=Math.sign(g.l-g.x)*Math.min(Math.abs(g.l-g.x),dt*8)
  let m=g.m,v=(9+g.diff*1.7+Math.min(7,g.dist/210)+(m===6?7:0))*(m===9?1:db.speed)
  v=Math.min(24,v)*(g.buff[3]?1.45:g.buff[13]?.52:1)
+ g.speed=v
  let move=v*dt
+ if(g.bankTime>0)g.bankTime-=dt
+ if(g.flight>0)g.flight=Math.max(0,g.flight-move)
+ if(g.m===2&&g.lead>=49&&!g.escaped){g.escaped=true;message("Lost him! +500",2);g.score+=500}
+ 
  g.dist+=move;g.travel[g.runner]=(g.travel[g.runner]||0)+move
  g.score+=move*(g.buff[11]?4:2)
  g.phase=Math.min(2,Math.floor(3*g.dist/(g.goal||900)))
- if(m===2&&!g.buff[5])g.lead=Math.min(50,g.lead-dt*.6)
+ if(m===2&&!g.escaped&&!g.buff[5])g.lead=Math.min(50,g.lead-dt*.6)
  if(m===10&&g.dist>=(g.leg+1)*200){g.leg++;g.runner=g.leg%2?db.partner:db.id;g.cool=0;message('Baton → '+nameOf(g.runner))}
  if(!g.quip&&g.dist>110){g.quip=true;let lines=db.adult?spice:jokes;message(lines[Math.floor(Math.random()*lines.length)],2)}
  if(g.dist>=(g.checkpoint+1)*(m===13?150:500)){
@@ -135,8 +176,11 @@ function step(dt){
  g.next-=move
  for(let o of g.items){
  o.z-=move
+ if(o.queued&&o.z<=v*.38){g.air=o.queued===2?.78:0;g.duck=o.queued===-2?.72:0;o.queued=0}
  if(o.z>0||o.done)continue
  o.done=true
+ if(o.event){resolveEvent(o);continue}
+ if(o.high&&!g.flight)continue
  let near=Math.abs(o.l-g.x)<.52
  if(o.danger){
  if(near)hit(o)
@@ -145,7 +189,11 @@ function step(dt){
  if(o.k==='power')power(o.p)
  else if(o.k==='flag')g.flags++
  else if(o.k==='heart')g.hearts++
- else{g.coins+=g.buff[2]?2:1;g.lead=Math.min(50,g.lead+.6)}
+ else{
+ g.coins+=(o.gem===2?5:1)*(g.buff[2]?2:1)
+ g.lead=Math.min(50,g.lead+(o.gem===1?5:.6))
+ if(o.gem===1)g.cool=Math.max(0,g.cool-3)
+ }
  g.score+=g.buff[11]?50:25
  }}
  g.items=g.items.filter(o=>!o.done)
