@@ -255,14 +255,36 @@ batch(skyline)
 const cast=[['Jay Yoon',124,0x22c3c3,0x211f2a,'Blue coins push the drone twice as far.'],['Carlyle Frost',37,0xf7e5c4,0x30273f,'Pink coins are worth ten.'],['Go Yohan',29,0xee446b,0x171321,'A wider pickup range pulls in nearby coins.']]
 const extras=[['Kim Dan',1,0x785840],['Caesar',5,0xf9eacf],['Ilay Riegrow',9,0xbdb6c1],['Sung Ho',13,0x281b22],['Park Dojin',16,0x222032],['Jin Cheong-woo',19,0x201a22],['Jang Jaeyoung',20,0xca394a],['Chu Sangwoo',21,0x493650],['Ash Jones',23,0x231a2b]]
 extras.forEach(([name,id,hair],i)=>cast.push([name,id,[0xfa9359,0x7171ea,0xa7e6ff,0x85da81,0x955ae1,0x222f49,0xfe4967,0x3b79de,0xf0cd43][i],hair,cast[i%3][4]]))
-let showFace=true
-const faceShape=new T.SphereGeometry(.237,40,28,-.02,PI+.04,.1,PI-.2)
-for(let i=0,uv=faceShape.attributes.uv;i<uv.count;i++)uv.setY(i,Math.max(0,(uv.getY(i)-.5)*1.24+.43))
-const faces=cast.map(([,id])=>{
- let map=new T.TextureLoader().load(id+'.webp');map.colorSpace=T.SRGBColorSpace
- return new T.MeshBasicMaterial({map})
+// Native portrait coordinates normalised to 160 units. Keep the original aspect ratio.
+const outlines=[
+'M40 86 Q20 42 54 20 Q68 5 81 9 Q117 -14 149 25 Q159 46 149 94 L141 119 L114 153 Q99 169 70 139 L54 120 Q25 110 40 86',
+'M26 68 L22 43 Q62 -13 130 28 L140 54 L128 80 L115 108 L91 148 Q80 161 41 117 L36 96 Q22 92 26 68',
+'M25 79 L15 65 L23 64 L5 39 L26 37 L17 22 L32 21 L23 2 L145 0 L139 23 L156 33 L147 39 L153 61 L143 62 L132 91 L112 112 Q78 151 42 101 Q25 94 25 79',
+'M39 73 Q16 22 64 14 Q119 6 131 45 L118 84 L95 109 Q78 121 49 84 Z',
+'M40 88 Q4 65 26 45 Q42 16 67 23 Q92 1 111 22 Q143 29 132 78 L123 88 Q111 133 83 149 Q76 154 56 115 Z',
+'M18 52 L9 34 L27 7 L118 0 Q164 5 149 58 L129 91 L88 140 Q74 154 47 120 L31 86 Q16 78 18 52',
+'M14 74 L6 53 L14 35 L6 37 L30 9 L39 0 L108 0 L127 21 L121 22 L130 52 L122 62 L120 105 Q119 140 91 147 L54 131 L37 110 Q12 101 14 74',
+'M34 79 L21 67 L29 61 L12 37 L27 34 L23 8 L40 11 L48 0 L114 0 L139 15 L131 20 L143 55 L136 59 L136 78 L120 106 Q99 133 79 145 L51 119 Z',
+'M24 79 Q-3 13 74 9 Q135 7 136 62 Q151 62 135 88 L109 130 Q95 148 72 132 L40 103 Q22 96 24 79',
+'M20 84 L10 57 L17 52 L5 47 L18 14 L39 0 L113 0 L135 22 L131 26 L141 78 L134 90 L126 132 Q120 151 67 128 L44 112 Z',
+'M32 66 Q26 2 86 1 Q132 3 129 71 L119 109 L99 150 Q89 163 48 113 Q25 91 32 66',
+'M38 74 Q12 36 55 19 Q62 -4 100 12 Q129 17 135 55 L127 95 L103 141 Q80 165 48 115 Z'
+]
+const photo=i=>cast[i][1]+'.webp'
+let showFace=false,mask,backHead
+const faces=cast.map((_,i)=>{
+ const image=new Image(),m=new T.MeshBasicMaterial({transparent:true,alphaTest:.35})
+ image.onload=()=>{
+  const cv=document.createElement('canvas')
+  cv.width=image.naturalWidth;cv.height=image.naturalHeight
+  const c=cv.getContext('2d')
+  c.scale(cv.width/160,cv.height/160);c.clip(new Path2D(outlines[i]))
+  c.drawImage(image,0,0,160,160)
+  m.map=new T.CanvasTexture(cv);m.map.colorSpace=T.SRGBColorSpace;m.needsUpdate=true
+ }
+ image.src=photo(i)
+ return m
 })
-let mask
 let selected=0,pace=1,body,arms,legs,chest
 const runner=group(scene),shade=oval(runner,lit(0x12132a),0,.019,0,.46,.013,.32)
 const shapes=new Map()
@@ -279,17 +301,23 @@ function build(){
  part(chest,.285,.193,.59,.28,jacket).scale.z=.63
  part(chest,.206,.21,.09,.03,dark).scale.z=.74
  oval(chest,jacket,0,.52,0,.33,.112,.166)
- mask=mesh(chest,faceShape,faces[selected],0,.925,.018,1,1.19,1)
- oval(chest,skin,0,.65,0,.1,.15,.097)
- oval(chest,skin,0,.83,-.02,.166,.208,.17)
- oval(chest,hair,0,.89,.002,.19,.194,.191)
+ mask=group(chest,0,.676,.11)
+ let h=[.48,.52,.56,.68,.54,.52,.51,.51,.54,.55,.5,.52][selected]
+ let shift=[-.058,0,0,-.044,0,0,.021,0,0,0,0,0][selected]
+ panel(mask,faces[selected],shift,h*([.5,.45,.31,.19,.44,.39,.43,.4,.37,.39,.44,.41][selected]),.035,h*( [29,1,19].includes(id)?.8:1),h)
+ backHead=group(chest)
+ oval(chest,skin,0,.648,0,.085,.12,.085)
+ oval(backHead,skin,0,.83,-.02,.166,.208,.17)
+ oval(backHead,hair,0,.89,.002,.19,.194,.191)
  for(let i=0;i<16;i++){
  let t=i*2.4
- oval(chest,hair,.126*Math.sin(t),.865+Math.sin(i)*.047,.136*Math.cos(t),.06,.152,.065).rotation.z=Math.sin(t)*.37
+ oval(backHead,hair,.126*Math.sin(t),.865+Math.sin(i)*.047,.136*Math.cos(t),.06,.152,.065).rotation.z=Math.sin(t)*.37
  }
  oval(chest,0x232038,0,.594,.092,.265,.091,.153)
  oval(chest,jacket,0,.54,.142,.228,.131,.114)
+ box(chest,white,0,.28,-.163,.018,.51,.026)
  for(let s of [-1,1]){
+ box(chest,white,s*.079,.47,-.187,.014,.18,.017)
  box(chest,white,.049*s,.301,.16,.041,.19,.024).rotation.z=-s*.53
  let hip=group(body,s*.122,.965,0),knee=group(hip,0,-.446,0)
  part(hip,.128,.092,.46,-.203,0x27253f)
@@ -326,15 +354,23 @@ function reset(){
  section(0);section(1);$('cue').textContent=$('toast').textContent=''
 }
 function paint(){
- mask.visible=showFace||state==='menu'
+ const preview=state==='menu'
+ mask.visible=!!faces[selected].map&&(showFace||preview)
+ backHead.visible=!mask.visible
+ mask.rotation.z=Math.sin(time*2)*.036
+ mask.rotation.y=Math.sin(time*1.55)*.075
+ mask.rotation.x=preview?.08:duck?1.06:.19
+ body.rotation.y=preview?PI+.12*Math.sin(time*1.45):0
+ mask.rotation.y+=preview?PI:0
+ mask.position.z=preview?-.12:.11
  for(let {door,d} of gates)if(d-dist<22&&seals>=2)door.position.y=4.5
  let p=position(dist,x),cam=position(dist-5.6,x*.82)
  skyline.position.copy(p.p)
  runner.position.copy(p.p);runner.rotation.y=p.yaw
- let t=dist*1.04,swing=Math.sin(t),jump=air>0?1.68*Math.sin(air*PI/.94):0
+ let t=dist*1.04,swing=preview?.22*Math.sin(time*2):Math.sin(t),jump=air>0?1.68*Math.sin(air*PI/.94):0
  let fly=ride>0?Math.min(1,ride/4,(44-ride)/3):0
  body.position.y=ride?1.14*fly:jump+.065*Math.abs(swing)
- body.rotation.z=(x-lane*2)*.09;chest.rotation.x=duck? -1.08:-.19
+ body.rotation.z=(x-lane*2)*.09;chest.rotation.x=duck? -1.08:preview?-.035+.025*Math.sin(time*2.7):-.19
  body.position.z=duck?.42:0
  body.scale.y=duck?.53:1
  for(let [hip,knee,s] of legs){
@@ -342,8 +378,8 @@ function paint(){
  knee.rotation.x=duck?-.27:ride?-.72:air?-1.05:-.22-.97*Math.max(0,s*Math.cos(t))
  }
  for(let [arm,elbow,s] of arms){
- arm.rotation.x=ride?2.93:duck?-.8:air?1+s*1.21:-.32-.94*s*swing
- elbow.rotation.x=ride?.4:duck?.25:1.32;arm.rotation.z=s*(ride?.17:.106)
+ arm.rotation.x=preview?-.14+s*.06*Math.sin(time*2):ride?2.93:duck?-.8:air?1+s*1.21:-.32-.94*s*swing
+ elbow.rotation.x=preview?.38:ride?.4:duck?.25:1.32;arm.rotation.z=s*(ride?.17:.106)
  }
  handle.visible=ride>0;handle.position.y=2.24+fly*1.14;shade.visible=!(ride>4&&ride<41)
  let target=position(dist+.55,x*.82)
@@ -440,16 +476,16 @@ function home(){
 function start(){
  reset();$('play').hidden=false;$('menu').hidden=true;state='run';last=performance.now()
 }
-function pause(){if(state==='run'){state='pause';modal('Paused','Swipe or use arrow keys. Red × means change lanes.','Resume',()=>{last=performance.now();state='run'})}}
+function pause(){if(state==='run'){state='pause';modal('Paused','Back view shows the runner from behind. Choose Portrait run to see the face during play. Swipe or use arrow keys. Red × means change lanes.','Resume',()=>{last=performance.now();state='run'})}}
 $('pause').onclick=pause
 $('picker').onclick=()=>{$('cast').hidden=!$('cast').hidden}
-$('face').onclick=()=>{showFace=!showFace;$('face').textContent=showFace?'Face on':'Back view'}
+$('face').onclick=()=>{showFace=!showFace;$('face').textContent=showFace?'Portrait run':'Back view'}
 $('world').onchange=e=>{
  world=+e.target.value;best=0;try{best=+localStorage[world?"runBest"+world:"seoulBest"]||0}catch{}
  $('setting').textContent=settings[world].toUpperCase();$('tip').textContent=tips[world];home()
 }
 $('pace').onclick=()=>{$('pace').textContent=['Relaxed','Normal','Expert'][pace=(pace+1)%3]}
-$('rules').onclick=()=>modal('Stay ahead',tips[world]+'<br><br>Swipe or use arrow keys. Dodge red crosses, jump striped barriers and slide under shutters. Swipe with the turn cue to commit to a corner. Jump to grab the cable and steer across the rooftops.<br><br>One crash ends your run. The drone closes in as you run. Gold buys a little distance, blue pushes it back and pink pays extra. P pauses.','Start run',start)
+$('rules').onclick=()=>modal('Stay ahead',tips[world]+'<br><br>Back view shows the runner from behind. Choose Portrait run to see the face during play. Swipe or use arrow keys. Dodge red crosses, jump striped barriers and slide under shutters. Swipe with the turn cue to commit to a corner. Jump to grab the cable and steer across the rooftops.<br><br>One crash ends your run. The drone closes in as you run. Gold buys a little distance, blue pushes it back and pink pays extra. P pauses.','Start run',start)
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else host.requestFullscreen?.().catch(()=>{$('full').textContent='Unavailable'})}
 if(!host.requestFullscreen)$('full').hidden=true
 cast.forEach(([name,id],i)=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="'+id+'.webp"><br>'+name;b.onclick=()=>{choose(i);$('cast').hidden=true};$('cast').append(b)})
