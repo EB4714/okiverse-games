@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>OkiVerse Checkers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 30%,#164641,transparent 68%),#061b20;color:#fff2d4;font:15px/1.4 system-ui;min-height:100vh;--dark:#215352;--light:#f4dfb6;--a:#ff6c74;--b:#74dfff;--gold:#f7cf82}
+body[data-theme=1]{--light:#ffdda6;--dark:#815039;background:radial-gradient(ellipse at top,#633923,#190f12)}
+body[data-theme=2]{--light:#f6dae0;--dark:#604d79;background:radial-gradient(ellipse at top,#502e51,#170f24)}
+body[data-theme=3]{--light:#ebedf3;--dark:#334263;background:#101725}
+header,main{max-width:1040px;margin:auto;padding:16px;display:flex;gap:24px;justify-content:space-between;align-items:center}header{border-bottom:1px solid #d7bb7450}a,small,label{color:var(--gold);font-size:12px;letter-spacing:1.2px;font-weight:700;text-decoration:none}h1,h2{font:normal 32px Georgia;margin:0}h1 i{color:var(--gold)}button,select,input{background:#ffffff09;color:inherit;font:inherit;border:1px solid #ffe7b341;border-radius:9px;padding:10px;cursor:pointer;touch-action:manipulation}button:enabled:hover,button.on{background:#ffffff22;border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}option{color:#122326}button.primary{background:var(--gold);color:#212021;font-weight:750}button.primary:hover{background:#ffe1a9}section{width:min(61%,71vh);min-width:420px;margin:auto}aside,dialog{background:#071920e8;border:1px solid #f4d89945;border-radius:18px;padding:20px}aside{width:345px}dialog{color:inherit;width:min(94%,620px);max-height:88dvh;background:#0c262c}dialog::backdrop{background:#000a}#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #182527;outline:2px solid #edc679;box-shadow:0 0 0 6px #6c4829,0 0 0 7px #d9b779,0 22px 45px #0006;border-radius:5px;container-type:inline-size}
+#board button{border:0;padding:0;position:relative;display:grid;place-items:center;border-radius:0;background:linear-gradient(130deg,#fff1,#0001),var(--light);box-shadow:inset 0 0 0 1px #1111}
+#board .play{background:linear-gradient(35deg,#0002,#fff1),var(--dark)}
+#board .last{box-shadow:inset 0 0 0 3px #ffe09981}
+#board .chosen{background:#bd893b}#board .target:after{content:'';width:28%;height:28%;background:#ffdb79;box-shadow:0 0 0 5px #ffe2a334;border-radius:50%}
+.piece{position:absolute;inset:8%;border-radius:50%;background:var(--side);box-shadow:0 .52cqw #1119,0 .7cqw .75cqw #0006;pointer-events:none}
+.piece img{position:absolute;width:84%;height:84%;left:8%;top:8%;object-fit:cover;border-radius:50%;box-shadow:0 0 0 .23cqw #282222}
+[data-style="Glossy"] .piece{background:linear-gradient(140deg,white,var(--side) 30%,#1123 67%,white),var(--side);outline:.32cqw solid var(--side)}
+[data-style="Glossy"] .piece:after{content:'';position:absolute;inset:5%;border-radius:50%;background:linear-gradient(145deg,#fff9,transparent 40%,#0002)}
+[data-style="Engraved"] img{filter:grayscale(1) contrast(1.35);mix-blend-mode:multiply}
+[data-style="Plain"] .piece img{display:none}[data-style="Plain"] .piece:after{content:'';position:absolute;inset:14%;border:3px double #0006;border-radius:50%}
+.piece b,.piece em{position:absolute;z-index:1;border-radius:50%;background:#10151c;line-height:1.25;bottom:0;right:0;font:900 2.3cqw system-ui;color:var(--side);width:30%}
+.piece em{background:#ffd576;color:#171120;font-size:3.2cqw;bottom:66%;right:56%;width:43%}
+#board .legal .piece{outline:.66cqw solid #ffdf6c}#board button:focus-visible{outline:3px solid white;z-index:3}
+.player,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}.player{padding:15px 0;font-weight:bold}.player span:last-child{font-weight:500;font-size:13px}.row>*{flex:1;min-width:0}.row{margin:10px 0}aside h2{font-size:26px}p{margin:8px 0 15px}hr{border:0;border-top:1px solid #fff2;margin:16px 0}select,input{width:100%}label select{margin-top:4px;font:14px system-ui}#history{height:70px;overflow:auto;font:14px/1.8 monospace;color:#efd5a6}#history span{display:inline-block;width:50%}#status{min-height:43px;color:#f6e4b9}#mobile{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(75px,1fr));gap:6px;margin:12px 0}.grid button{padding:5px;font-size:11px;overflow-wrap:anywhere}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.grid .on{outline:2px solid var(--gold)}#library{max-height:34vh;overflow:auto}.close{float:right;padding:5px 12px}.tools{display:flex;gap:6px}summary{cursor:pointer;color:var(--gold)}
+@media(max-width:800px){main{display:block;padding:0 15px 18px}section,aside{width:100%;min-width:0;max-width:545px;margin:auto}header{padding:12px;gap:4px}header a{display:none}h1{font-size:clamp(19px,5vw,27px)}header button{font-size:13px;padding:8px}aside{padding:14px}.player{padding:13px 0}#status{min-height:0}aside h2{font-size:22px}main button{font-size:14px}}
+</style>
+<header><a href="../collection/">‹ COLLECTION</a><h1>OkiVerse <i>Checkers</i></h1><div class=tools><button id=help>Rules</button><button id=full aria-label="Fullscreen">⛶</button><button class=primary id=new>New game</button></div></header>
+<main><section><div class=player id=topper></div><div id=board></div><div class=player id=bottom></div></section>
+<aside><small id=mode></small><h2 id=turn></h2><p id=status aria-live=polite></p>
+<div class=row><button id=undo>↶ Undo</button><button id=hint>Hint</button><button id=redo>Redo ↷</button></div>
+<div class=row><button id=flip>Flip board</button><button id=teams>Teams</button></div>
+<hr><div class=row><label>Opponent<select id=opponent><option>Computer</option><option>Two players</option></select></label><label>Difficulty<select id=level><option>Beginner</option><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Expert</option><option>Nightmare</option></select></label></div>
+<div class=row><label>Pieces<select id=style><option>Glossy</option><option>Portrait</option><option>Engraved</option><option>Plain</option></select></label><label>Board<select id=theme><option>Jade</option><option>Walnut</option><option>Wisteria</option><option>Midnight</option></select></label></div>
+<hr><small>MOVE HISTORY</small><div id=history></div><details><summary>Match records</summary><p id=records></p></details>
+</aside></main><dialog id=modal></dialog>
+<script src="cast.js"></script><script src="engine.js"></script><script src="game.js"></script></html>
