@@ -2,7 +2,7 @@ const $=i=>document.getElementById(i),ids=Object.keys(cast).map(Number),modal=$(
 const photo=i=>'data:image/webp;base64,'+cast[i][3]
 function shuffle(list){let a=list.slice();for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
 const coord=i=>'abcdefgh'[i%8]+(8-(i>>3)),notation=m=>m.map(coord).join(capture(m)?'×':'–')
-let game={team:shuffle(ids).slice(0,24),mode:0,level:2,theme:0,style:0,flip:false,log:[],pos:0,stats:[0,0,0,0,0,0]}
+let game={rotate:true,remaining:null,team:shuffle(ids).slice(0,24),mode:0,level:2,theme:0,style:0,flip:false,log:[],pos:0,stats:[0,0,0,0,0,0]}
 try{Object.assign(game,JSON.parse(localStorage.okiCheckers||'{}'))}catch{}
 function save(){try{localStorage.okiCheckers=JSON.stringify(game)}catch{}}
 let b,s,legal,path=[],hint=[],worker,timer,finished='',busy=false,anim=false,comment=''
@@ -103,7 +103,23 @@ function dialog(title,html){
  modal.innerHTML='<button class="close" aria-label="Close">×</button><h2>'+title+'</h2>'+html
  modal.firstChild.onclick=()=>modal.close();modal.showModal()
 }
-function restart(mode=game.mode,team=game.team){
+// Keep the current 24 out of the next lineup, even at a cycle boundary.
+function unused(team){return shuffle(ids.filter(i=>!team.includes(i)))}
+if(!game.remaining)game.remaining=unused(game.team)
+$('rotate').checked=game.rotate
+$('rotate').onchange=()=>{game.rotate=$('rotate').checked;save()}
+function restart(mode=game.mode,team){
+ if(team){
+  game.remaining=unused(team)
+  game.rotate=$('rotate').checked=false
+ }else if(game.rotate){
+  if(!game.remaining.length){
+   const fresh=unused(game.team)
+   game.remaining=fresh.splice(0,24).concat(shuffle(fresh.concat(game.team)))
+  }
+  team=game.remaining.splice(0,24)
+ }else team=game.team
+
  game.team=team;game.mode=mode;game.pos=0;game.log=[];game.counted=false
  $('opponent').selectedIndex=mode;modal.close();restore()
 }
@@ -113,7 +129,7 @@ function request(mode){
  $('yes').onclick=()=>restart(mode)
 }
 $('new').onclick=()=>request(game.mode)
-$('help').onclick=()=>dialog('English draughts','<p>Rose ◆ moves first, towards Sky ●. Men move one dark square diagonally forwards. Kings ♛ move one step either way.</p><p>If any capture is possible, you must take one. Jump diagonally over an opponent into an empty square. Men only jump forwards. Choose any legal route and continue jumping until there are no captures for that piece. Reaching the far edge crowns a man and ends the turn.</p><p>Win by leaving your opponent without a move. Three occurrences of the same position or 40 moves each without a capture or a man moving gives a draw.</p><p>Matches resume automatically in this browser when storage is available. Undo during a jump cancels that turn.</p>')
+$('help').onclick=()=>dialog('English draughts','<p>Rose ◆ moves first, towards Sky ●. Men move one dark square diagonally forwards. Kings ♛ move one step either way.</p><p>If any capture is possible, you must take one. Jump diagonally over an opponent into an empty square. Men only jump forwards. Choose any legal route and continue jumping until there are no captures for that piece. Reaching the far edge crowns a man and ends the turn.</p><p>Win by leaving your opponent without a move. Three occurrences of the same position or 40 moves each without a capture or a man moving gives a draw.</p><p>With rotation enabled, new games cycle through all 120 portraits in five matches. Turn it off to keep both teams. Matches resume automatically in this browser when storage is available. Undo during a jump cancels that turn.</p>')
 $('undo').onclick=()=>{
  if(path.length&&!cpu())return restore()
  game.pos=Math.max(0,game.pos-(game.mode||game.pos%2?1:2));restore()
@@ -133,7 +149,7 @@ for(let k of ['style','theme','level','opponent']){
 }
 $('teams').onclick=()=>{
  let team=game.team.slice(),slot=12
- dialog('Team studio','<p>Select a slot, then choose a portrait. Picking a player already on the board swaps places.</p><div class=row><button id=sky>● Sky</button><button id=rose>◆ Rose</button><button id=mix>Shuffle</button></div><div class=grid id=slots></div><input id=find placeholder="Search name, series or tag"><div class=grid id=library></div><button id=use class=primary>Use teams & start new game</button>')
+ dialog('Team studio','<p>Applying custom teams turns off rotation. You can switch it back on below the board.</p><p>Select a slot, then choose a portrait. Picking a player already on the board swaps places.</p><div class=row><button id=sky>● Sky</button><button id=rose>◆ Rose</button><button id=mix>Shuffle</button></div><div class=grid id=slots></div><input id=find placeholder="Search name, series or tag"><div class=grid id=library></div><button id=use class=primary>Keep teams & start new game</button>')
  function card(p,fn,on){
   let t=document.createElement('button'),im=new Image()
   im.src=photo(p);im.alt='';t.append(im,cast[p][0]);t.title=cast[p][1];t.onclick=fn;if(on)t.className='on';return t

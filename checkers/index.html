@@ -1,9 +1,9 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>OkiVerse Checkers</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 30%,#164641,transparent 68%),#061b20;color:#fff2d4;font:15px/1.4 system-ui;min-height:100vh;--dark:#215352;--light:#f4dfb6;--a:#ff6c74;--b:#74dfff;--gold:#f7cf82}
-body[data-theme=1]{--light:#ffdda6;--dark:#815039;background:radial-gradient(ellipse at top,#633923,#190f12)}
-body[data-theme=2]{--light:#f6dae0;--dark:#604d79;background:radial-gradient(ellipse at top,#502e51,#170f24)}
-body[data-theme=3]{--light:#ebedf3;--dark:#334263;background:#101725}
+body[data-theme="1"]{--light:#ffdda6;--dark:#815039;background:radial-gradient(ellipse at top,#633923,#190f12)}
+body[data-theme="2"]{--light:#f6dae0;--dark:#604d79;background:radial-gradient(ellipse at top,#502e51,#170f24)}
+body[data-theme="3"]{--light:#ebedf3;--dark:#334263;background:#101725}
 header,main{max-width:1040px;margin:auto;padding:16px;display:flex;gap:24px;justify-content:space-between;align-items:center}header{border-bottom:1px solid #d7bb7450}a,small,label{color:var(--gold);font-size:12px;letter-spacing:1.2px;font-weight:700;text-decoration:none}h1,h2{font:normal 32px Georgia;margin:0}h1 i{color:var(--gold)}button,select,input{background:#ffffff09;color:inherit;font:inherit;border:1px solid #ffe7b341;border-radius:9px;padding:10px;cursor:pointer;touch-action:manipulation}button:enabled:hover,button.on{background:#ffffff22;border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}option{color:#122326}button.primary{background:var(--gold);color:#212021;font-weight:750}button.primary:hover{background:#ffe1a9}section{width:min(61%,71vh);min-width:420px;margin:auto}aside,dialog{background:#071920e8;border:1px solid #f4d89945;border-radius:18px;padding:20px}aside{width:345px}dialog{color:inherit;width:min(94%,620px);max-height:88dvh;background:#0c262c}dialog::backdrop{background:#000a}#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #182527;outline:2px solid #edc679;box-shadow:0 0 0 6px #6c4829,0 0 0 7px #d9b779,0 22px 45px #0006;border-radius:5px;container-type:inline-size}
 #board button{border:0;padding:0;position:relative;display:grid;place-items:center;border-radius:0;background:linear-gradient(130deg,#fff1,#0001),var(--light);box-shadow:inset 0 0 0 1px #1111}
 #board .play{background:linear-gradient(35deg,#0002,#fff1),var(--dark)}
@@ -28,6 +28,7 @@ header,main{max-width:1040px;margin:auto;padding:16px;display:flex;gap:24px;just
 <div class=row><button id=flip>Flip board</button><button id=teams>Teams</button></div>
 <hr><div class=row><label>Opponent<select id=opponent><option>Computer</option><option>Two players</option></select></label><label>Difficulty<select id=level><option>Beginner</option><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Expert</option><option>Nightmare</option></select></label></div>
 <div class=row><label>Pieces<select id=style><option>Glossy</option><option>Portrait</option><option>Engraved</option><option>Plain</option></select></label><label>Board<select id=theme><option>Jade</option><option>Walnut</option><option>Wisteria</option><option>Midnight</option></select></label></div>
+<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type=checkbox id=rotate style="width:18px;height:18px;accent-color:#e7be73">Rotate teams each new game</label>
 <hr><small>MOVE HISTORY</small><div id=history></div><details><summary>Match records</summary><p id=records></p></details>
 </aside></main><dialog id=modal></dialog>
-<script src="cast.js"></script><script src="engine.js"></script><script src="game.js"></script></html>
+<script src="cast.js?v=120"></script><script src="engine.js"></script><script src="game.js?v=rotation"></script></html>
