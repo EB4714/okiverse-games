@@ -58,6 +58,70 @@ function batch(p){
  }
 }
 const cyan=lit(0x60ffef),rose=lit(0xff3368),gold=lit(0xffbe38),white=lit(0xfff4db),dark=0x161932
+let world=0
+const settings=['Seoul After Dark','Frostfall Ridge','Palace of Wishes']
+const tips=['Dodge traffic, catch cables and turn at the arrows.','Jump the ravines. Ice makes lane changes slower.','Collect two jade seals per courtyard to open its exit.']
+const colours=[0x663c87,0x739ac7,0xb06169]
+const skies=[sky,...[['#172349','#518fc0','#e8fcff'],['#642759','#ec7558','#ffc68a']].map(([a,b,d])=>texture(512,512,c=>{
+ let f=c.createLinearGradient(0,0,0,390);f.addColorStop(0,a);f.addColorStop(.6,b);f.addColorStop(1,d);c.fillStyle=f;c.fillRect(0,0,512,512)
+ c.fillStyle='#ffefd3';c.beginPath();c.arc(341,139,40,0,7);c.fill()
+}))]
+const cone=new T.ConeGeometry(1,1,8)
+const peak=(p,color,x,y,z,r,h)=>mesh(p,cone,color,x,y,z,r,h,r)
+const ice=texture(512,512,c=>{
+ c.fillStyle='#81b7d2';c.fillRect(0,0,512,512)
+ for(let j=0;j<80;j++){c.strokeStyle='#d3fafa66';c.beginPath();let x=Math.random()*512,y=Math.random()*512;c.moveTo(x,y);c.lineTo(x+11,y+30);c.lineTo(x-5,y+66);c.stroke()}
+ for(let x of [187,325]){c.fillStyle='#e7faff88';c.fillRect(x,0,3,512)}
+})
+function scenery(p,s,z,m){
+ if(world===1){
+ peak(p,0x385681,s*20,-1,z,9,19+m%13);peak(p,0xeafaff,s*20,7,z,3,6+m%13)
+ oval(p,0xccefff,s*6,-.7,z,2.3,1.1,4)
+ box(p,0x433840,s*5,.85,z,.32,2,.32)
+ for(let k=0;k<3;k++){
+ peak(p,0x164b60,s*5,2+k,z,1.62-.34*k,2.8)
+ peak(p,0xe7faff,s*5,2.36+k,z,1.4-.32*k,2.48)
+ }
+ }else{
+ box(p,0xa62733,s*4,2.2,z,.48,4.4,.48)
+ box(p,gold,s*4,3.66,z,.58,.22,.58)
+ box(p,0x742133,s*5,1,z,.23,2,6)
+ for(let k=0;k<3;k++)box(p,0x153d46,s*5,4.1+k*.37,z,4-k*.94,.4,6)
+ oval(p,rose,s*3.4,3.3,z,.38,.53,.38);box(p,gold,s*3.4,2.8,z,.25,.16,.25)
+ panel(p,glow,s*3.4,3.3,z+.25,2.7,2.7)
+ if(m%2===0)for(let k=0;k<6;k++)oval(p,k%2?0xf690ab:0xffc7c9,s*(6+Math.sin(k)),5+Math.cos(k*2),z+k*.65,2,1.4,2)
+ }
+}
+let seals=0,gates=[]
+function adventure(a,n,row,trail,city){
+ let side=Math.random()<.5?-1:1
+ if(world===1){
+ for(let j of [5,13]){
+ row(j*6,'rift')
+ for(let k=-1;k<=1;k++){
+ let p=group(city,k*2,0,-j*6+.4)
+ for(let s of [-1,1])box(p,lit(0x023952),s*.29,.04,0,.18,.08,1).rotation.y=s*.65
+ }
+ box(city,gold,0,.02,-j*6,8,.08,.21)
+ }
+ trail(9,side);trail(40,-side)
+ if(n%2)row(56,'slide');else{row(56,'block',0);row(56,'block',side)}
+ trail(87,side);row(100,n%2?'block':'jump',0)
+ }else{
+ let laneOrder=Math.random()<.5?[side,0,-side]:[0,side,-side]
+ laneOrder.forEach((l,i)=>{
+ let d=20+i*34
+ row(d,'seal',l);trail(d-9,l,1,4)
+ if(i<2)row(d+16,(i+n)%2?'jump':'slide')
+ })
+ row(105,'gate')
+ let door=group(a.root,0,0,-105);gates.push({door,d:a.start+105})
+ box(door,0x832136,0,2,0,7.4,4,.5)
+ for(let j=-3;j<=3;j++)box(door,gold,j,2,.26,.07,4,.05)
+ for(let s of [-1,1])box(city,0x751636,3.7*s,2.5,-105,.5,5,.65)
+ box(city,0x153d46,0,5,-105,9,.7,1.7)
+ }
+}
 const length=126,R=6,span=length+R*PI/2
 let parts=[],events=[],coins=[]
 function path(a,u,l=0){
@@ -71,12 +135,12 @@ function section(n){
  let a={root,start:n*span,dir:n===0?-1:n===1?1:Math.random()<.5?-1:1,yaw:0,kind}
  if(prev){let end=path(prev,span);root.position.copy(end.p);a.yaw=root.rotation.y=end.yaw}
  parts.push(a)
- let city=group(root),gap=kind===1
+ let city=group(root),gap=!world&&kind===1
  for(let j=n?0:-2;j<21;j++){
- let z=-6*j-3,voided=gap&&j>=9&&j<15
+ let z=-6*j-3,voided=world===1&&[5,13].includes(j)||gap&&j>=9&&j<15
  if(!voided){
  box(city,dark,0,-.45,z,8,.88,6)
- panel(city,roads[kind],0,0,z,8,6.01).rotation.x=-PI/2
+ panel(city,world===1?ice:world===2?roads[1]:roads[kind],0,0,z,8,6.01).rotation.x=-PI/2
  }
  for(let s of [-1,1]){
  let h=7+(j*j+23+s*4)%23,m=Math.abs(j*3+s+n)
@@ -85,6 +149,7 @@ function section(n){
  box(city,s===1?cyan:rose,s*3.75,.15,z,.035,.055,5.96)
  }
  if(j<1||j>19)continue
+ if(world){scenery(city,s,z,m);continue}
  if(kind===0){
  box(city,dark,s*8,h/2,z,7,h,5.95)
  panel(city,fronts[m%5],s*4.48,h/2+2,z,6,h-4).rotation.y=-s*PI/2
@@ -133,7 +198,12 @@ function section(n){
  function row(u,k,l=0){
  let obj=group(city,l*2,0,-u)
  events.push({d:a.start+u,k,l,dir:a.dir})
- if(k==='turn')return
+ if(k==='turn'||k==='rift'||k==='gate')return
+ if(k==='seal'){
+ mesh(obj,ring,lit(0x24ff9e),0,1.28,0,2.7,2.7,2.7)
+ box(obj,cyan,0,1.28,0,.56,.56,.23).rotation.z=.785
+ return
+ }
  if(k==='zip'){
  for(let s of [-1,1])box(obj,dark,s*3.55,2,0,.28,4,.3)
  box(obj,cyan,0,4,0,7.4,.2,.2)
@@ -163,7 +233,8 @@ function section(n){
  box(coin,white,0,0,.045,.14,.14,.04).rotation.z=.785
  coins.push({coin,d:a.start+u+i*2.1,l,blue,pink})
  }}
- if(!n){trail(8,0);row(27,'block');trail(20,1);trail(20,-1);row(51,'jump');row(75,'slide');trail(82,0)}
+ if(world)adventure(a,n,row,trail,city)
+ else if(!n){trail(8,0);row(27,'block');trail(20,1);trail(20,-1);row(51,'jump');row(75,'slide');trail(82,0)}
  else if(gap){row(20,'jump');trail(28,0);row(51,'zip');trail(57,-1,2.14,6);trail(71,1,2.14,7);trail(94,0)}
  else{
  for(let u of [18,39,60,81]){
@@ -171,7 +242,7 @@ function section(n){
  if(k<.49){for(let t of [-1,0,1])if(t!==l)row(u,'block',t);trail(u-9,l)}
  else {row(u,k<.76?'slide':'jump');trail(u+3,l,1,3)}
  }}
- row(length,'turn');batch(city)
+ row(length,'turn');events.sort((a,b)=>a.d-b.d);coins.sort((a,b)=>a.d-b.d);batch(city)
 }
 const skyline=group(scene)
 for(let i=0;i<84;i++){
@@ -182,6 +253,16 @@ for(let i=0;i<84;i++){
 }
 batch(skyline)
 const cast=[['Jay Yoon',124,0x22c3c3,0x211f2a,'Blue coins push the drone twice as far.'],['Carlyle Frost',37,0xf7e5c4,0x30273f,'Pink coins are worth ten.'],['Go Yohan',29,0xee446b,0x171321,'A wider pickup range pulls in nearby coins.']]
+const extras=[['Kim Dan',1,0x785840],['Caesar',5,0xf9eacf],['Ilay Riegrow',9,0xbdb6c1],['Sung Ho',13,0x281b22],['Park Dojin',16,0x222032],['Jin Cheong-woo',19,0x201a22],['Jang Jaeyoung',20,0xca394a],['Chu Sangwoo',21,0x493650],['Ash Jones',23,0x231a2b]]
+extras.forEach(([name,id,hair],i)=>cast.push([name,id,[0xfa9359,0x7171ea,0xa7e6ff,0x85da81,0x955ae1,0x222f49,0xfe4967,0x3b79de,0xf0cd43][i],hair,cast[i%3][4]]))
+let showFace=true
+const faceShape=new T.SphereGeometry(.237,40,28,-.02,PI+.04,.1,PI-.2)
+for(let i=0,uv=faceShape.attributes.uv;i<uv.count;i++)uv.setY(i,Math.max(0,(uv.getY(i)-.5)*1.24+.43))
+const faces=cast.map(([,id])=>{
+ let map=new T.TextureLoader().load(id+'.webp');map.colorSpace=T.SRGBColorSpace
+ return new T.MeshBasicMaterial({map})
+})
+let mask
 let selected=0,pace=1,body,arms,legs,chest
 const runner=group(scene),shade=oval(runner,lit(0x12132a),0,.019,0,.46,.013,.32)
 const shapes=new Map()
@@ -198,12 +279,13 @@ function build(){
  part(chest,.285,.193,.59,.28,jacket).scale.z=.63
  part(chest,.206,.21,.09,.03,dark).scale.z=.74
  oval(chest,jacket,0,.52,0,.33,.112,.166)
+ mask=mesh(chest,faceShape,faces[selected],0,.925,.018,1,1.19,1)
  oval(chest,skin,0,.65,0,.1,.15,.097)
  oval(chest,skin,0,.83,-.02,.166,.208,.17)
  oval(chest,hair,0,.89,.002,.19,.194,.191)
  for(let i=0;i<16;i++){
  let t=i*2.4
- oval(chest,hair,.143*Math.sin(t),.865+Math.sin(i)*.047,.136*Math.cos(t),.06,.152,.065).rotation.z=Math.sin(t)*.37
+ oval(chest,hair,.126*Math.sin(t),.865+Math.sin(i)*.047,.136*Math.cos(t),.06,.152,.065).rotation.z=Math.sin(t)*.37
  }
  oval(chest,0x232038,0,.594,.092,.265,.091,.153)
  oval(chest,jacket,0,.54,.142,.228,.131,.114)
@@ -236,13 +318,16 @@ for(let s of [-1,1]){box(drone,dark,s*.45,0,0,.61,.08,.16);oval(drone,rose,s*.71
 panel(drone,glow,0,0,.45,2,2)
 let state='menu',dist,x,lane,time,air,duck,ride,lead,bank,points,rate,flash
 let best=0
-try{best=+localStorage.seoulBest||0}catch{}
+try{best=+localStorage[world?"runBest"+world:"seoulBest"]||0}catch{}
 function reset(){
  for(let a of parts){scene.remove(a.root);a.root.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
+ gates=[];seals=0;skyline.visible=!world;scene.background=skies[world].map;scene.fog.color.set(colours[world])
  parts=[];coins=[];events=[];dist=x=lane=time=air=duck=ride=bank=points=flash=0;lead=55;rate=10
  section(0);section(1);$('cue').textContent=$('toast').textContent=''
 }
 function paint(){
+ mask.visible=showFace||state==='menu'
+ for(let {door,d} of gates)if(d-dist<22&&seals>=2)door.position.y=4.5
  let p=position(dist,x),cam=position(dist-5.6,x*.82)
  skyline.position.copy(p.p)
  runner.position.copy(p.p);runner.rotation.y=p.yaw
@@ -263,16 +348,17 @@ function paint(){
  handle.visible=ride>0;handle.position.y=2.24+fly*1.14;shade.visible=!(ride>4&&ride<41)
  let target=position(dist+.55,x*.82)
  camera.position.copy(cam.p);camera.position.y=3.18+fly*.86
- camera.position.x+=Math.cos(p.yaw)*fly*.78;camera.position.z+=Math.sin(p.yaw)*fly*.78;target.p.y=1.98+fly*.66;camera.lookAt(target.p)
- drone.visible=lead<68
+ camera.position.x+=Math.cos(p.yaw)*fly*.78;camera.position.z+=Math.sin(p.yaw)*fly*.78;target.p.y=1.98+fly*.66;if(state==='menu'){camera.position.set(0,2.28,3.55);target.p.set(0,1.42,0)}
+ camera.lookAt(target.p)
+ drone.visible=state!=='menu'&&lead<68
  let chase=position(dist-1.05-lead*.011,x*.8-(x<0?-1:1)*1.02)
  drone.position.copy(chase.p);drone.position.y=.75+Math.sin(time*6)*.12;drone.rotation.y=chase.yaw
  for(let o of coins){o.coin.visible=o.d-dist<58&&o.d>=dist-.4;if(o.coin.visible)o.coin.rotation.y=time*3+o.d*.1}
  render.render(scene,camera)
 }
 function tell(s){$('toast').textContent=s;flash=1.4}
-const labels={zip:'↑  Catch cable',jump:'↑  Jump',slide:'↓  Slide',block:'Dodge the red ×'}
-function active(){let o=events[0];return o&&o.d-dist<rate*(o.k==='turn'?1.72:o.k==='block'?1.65:1.25)?o:null}
+const labels={rift:'↑ Jump the ravine',gate:'Courtyard gate',seal:'Collect jade',zip:'↑  Catch cable',jump:'↑  Jump',slide:'↓  Slide',block:'Dodge the red ×'}
+function active(){let o=events[0];return o&&o.d-dist<rate*(o.k==='turn'?1.72:['block','seal'].includes(o.k)?1.65:1.25)?o:null}
 function act(k){
  if(state!=='run'||!k)return
  let o=active()
@@ -280,29 +366,40 @@ function act(k){
  if(o?.k==='turn'){o.ok=o.dir===k;return}
  lane=T.MathUtils.clamp(lane+k,-1,1);return
  }
+ if(o?.k==='rift'&&k===2){o.ok=true;return}
  if(ride)return
  if(o&&((o.k==='zip'||o.k==='jump')&&k===2||o.k==='slide'&&k===-2)&&o.d-dist>rate*.42){o.buffer=k;return}
  if(k===2&&air<.18){air=.94;duck=0}
+ if(world===1&&air>0&&[30,78].some(d=>dist%span>=d&&dist%span<d+6))return
  if(k===-2){duck=.84;air=0}
 }
 function tick(dt){
  rate=([8,10,13][pace]+Math.min(6,dist/260))*(ride?1.32:1)
  let step=rate*dt;time+=dt;dist+=step;air=Math.max(0,air-dt);duck=Math.max(0,duck-dt);ride=Math.max(0,ride-step)
- x+=T.MathUtils.clamp(lane*2-x,-dt*13,dt*13)
+ let steer=dt*(world===1?8:13);x+=T.MathUtils.clamp(lane*2-x,-steer,steer)
  if((flash-=dt)<=0)$('toast').textContent=''
  if(parts[1]&&dist>parts[1].start+10){
- let old=parts.shift();scene.remove(old.root);old.root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});section(Math.round(parts.at(-1).start/span)+1)
+ gates=gates.filter(q=>q.d>dist);let old=parts.shift();scene.remove(old.root);old.root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});section(Math.round(parts.at(-1).start/span)+1)
  }
  let o=active(),msg=''
  if(o){
  if(o.buffer&&o.d-dist<=rate*.42){act(o.buffer);o.buffer=0}
- msg=o.k==='turn'?o.ok?'✓ Turn set':o.dir<0?'← Turn left':'Turn right →':o.buffer?'✓ Ready':labels[o.k]
+ msg=o.k==='seal'?['← Jade','Centre jade','Jade →'][o.l+1]:o.k==='rift'&&o.ok?'✓ Leap ready':o.k==='gate'?(seals>=2?'Gate open':'Gate locked'):o.k==='turn'?o.ok?'✓ Turn set':o.dir<0?'← Turn left':'Turn right →':o.buffer?'✓ Ready':labels[o.k]
  }
  if(ride)msg='←  Steer on cable  →'
  $('cue').textContent=msg
  while(events.length&&events[0].d<=dist){
  let e=events.shift()
- if(e.k==='turn'){
+ if(e.k==='rift'){
+ if(!e.ok)return over('Into the ravine','Swipe up when the jump cue appears.')
+ air=.94;duck=0;points+=80
+ }else if(e.k==='seal'){
+ if(Math.abs(x-e.l*2)<1){seals++;points+=100;tell('Jade seal  '+seals+'/3')}
+ }else if(e.k==='gate'){
+ if(seals<2)return over('Gate locked','Collect two jade rings in the same courtyard.')
+ lead=Math.min(100,lead+14)
+ }else if(e.k==='turn'){
+ seals=0;
  if(!e.ok)return over('Missed the corner',e.dir<0?'Swipe left at the turn sign.':'Swipe right at the turn sign.')
  lane=0;tell('Clean corner  +100');points+=100
  }else if(e.k==='zip'){
@@ -312,17 +409,17 @@ function tick(dt){
  else if(e.k==='slide'&&!duck)return over('Hit the shutter','Swipe down to slide under the blue arrows.')
  else if(e.k==='block'&&Math.abs(e.l*2-x)<1.18)return over('Crash','Red crosses block the whole lane. Dodge sideways.')
  }
- lead-=step*.127
+ lead-=step*(world===1?.091:.127)
  while(coins.length&&coins[0].d<=dist){
  let o=coins.shift();o.coin.visible=false
- if(Math.abs(o.l*2-x)>(selected===2?1.38:.98))continue
- let value=o.pink?(selected===1?10:5):1
- bank+=value;points+=10*value;lead=Math.min(100,lead+(o.blue?(selected===0?24:12):.65))
+ if(Math.abs(o.l*2-x)>(selected%3===2?1.38:.98))continue
+ let value=o.pink?(selected%3===1?10:5):1
+ bank+=value;points+=10*value;lead=Math.min(100,lead+(o.blue?(selected%3===0?24:12):.65))
  if(o.blue)tell('Blue boost  •  More distance from drone')
  if(o.pink)tell('Pink bonus  +'+value)
  }
  if(lead<=0)return over('Caught by the drone','Follow the blue coins to build a lead.')
- $('stats').innerHTML=Math.floor(dist)+' m　 ◆ '+bank+'　 '+(points+Math.floor(dist))+' pts<br><small>'+['NEON STREETS','ROOFTOPS','NIGHT MARKET'][Math.floor(dist/span)%3]+' · DRONE GAP</small><progress max=100 value="'+lead+'"></progress>'
+ $('stats').innerHTML=Math.floor(dist)+' m　 ◆ '+bank+'　 '+(points+Math.floor(dist))+' pts<br><small>'+(world===1?'FROSTFALL':world===2?'JADE '+Math.min(2,seals)+'/2':['NEON STREETS','ROOFTOPS','NIGHT MARKET'][Math.floor(dist/span)%3])+' · DRONE GAP</small><progress max=100 value="'+lead+'"></progress>'
 }
 function modal(title,copy,action,fn){
  dlg.innerHTML='<h2>'+title+'</h2><p>'+copy+'</p><button class=go>'+action+'</button><button>Choose runner</button>'
@@ -330,11 +427,11 @@ function modal(title,copy,action,fn){
  dlg.lastElementChild.onclick=home;dlg.showModal()
 }
 function over(title,copy){
- state='done';best=Math.max(best,Math.floor(dist));try{localStorage.seoulBest=best}catch{}
+ state='done';best=Math.max(best,Math.floor(dist));try{localStorage[world?"runBest"+world:"seoulBest"]=best}catch{}
  modal(title,copy+'<br><br>'+Math.floor(dist)+' m · '+bank+' coins · '+(points+Math.floor(dist))+' pts<br>Best distance '+best+' m','Run again',start)
 }
 function choose(i){
- selected=i;build();$('portrait').src=cast[i][1]+'.webp';$('perk').textContent=cast[i][4]
+ selected=i;$('picker').innerHTML='<img src="'+cast[i][1]+'.webp"> '+cast[i][0]+' ▾';build();$('portrait').src=cast[i][1]+'.webp';$('perk').textContent=cast[i][4]
  Array.from($('cast').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));paint()
 }
 function home(){
@@ -345,11 +442,17 @@ function start(){
 }
 function pause(){if(state==='run'){state='pause';modal('Paused','Swipe or use arrow keys. Red × means change lanes.','Resume',()=>{last=performance.now();state='run'})}}
 $('pause').onclick=pause
+$('picker').onclick=()=>{$('cast').hidden=!$('cast').hidden}
+$('face').onclick=()=>{showFace=!showFace;$('face').textContent=showFace?'Face on':'Back view'}
+$('world').onchange=e=>{
+ world=+e.target.value;best=0;try{best=+localStorage[world?"runBest"+world:"seoulBest"]||0}catch{}
+ $('setting').textContent=settings[world].toUpperCase();$('tip').textContent=tips[world];home()
+}
 $('pace').onclick=()=>{$('pace').textContent=['Relaxed','Normal','Expert'][pace=(pace+1)%3]}
-$('rules').onclick=()=>modal('Stay ahead','Swipe or use arrow keys. Dodge red crosses, jump striped barriers and slide under shutters. Swipe with the turn cue to commit to a corner. Jump to grab the cable and steer across the rooftops.<br><br>One crash ends your run. The drone closes in as you run. Gold buys a little distance, blue pushes it back and pink pays extra. P pauses.','Start run',start)
+$('rules').onclick=()=>modal('Stay ahead',tips[world]+'<br><br>Swipe or use arrow keys. Dodge red crosses, jump striped barriers and slide under shutters. Swipe with the turn cue to commit to a corner. Jump to grab the cable and steer across the rooftops.<br><br>One crash ends your run. The drone closes in as you run. Gold buys a little distance, blue pushes it back and pink pays extra. P pauses.','Start run',start)
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else host.requestFullscreen?.().catch(()=>{$('full').textContent='Unavailable'})}
 if(!host.requestFullscreen)$('full').hidden=true
-cast.forEach(([name,id],i)=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="'+id+'.webp"><br>'+name;b.onclick=()=>choose(i);$('cast').append(b)})
+cast.forEach(([name,id],i)=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="'+id+'.webp"><br>'+name;b.onclick=()=>{choose(i);$('cast').hidden=true};$('cast').append(b)})
 Array.from($('pad').children).forEach((b,i)=>b.onpointerdown=()=>act([-1,2,-2,1][i]))
 let touch
 host.onpointerdown=e=>{if(state==='run'&&!e.target.closest('button')){touch=[e.clientX,e.clientY];host.setPointerCapture(e.pointerId)}}
